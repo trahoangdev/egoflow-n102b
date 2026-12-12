@@ -33,8 +33,14 @@ with sync_playwright() as p:
         page.keyboard.press("k")
         page.wait_for_function("document.querySelectorAll('#point-rows button').length === 17")
         page.wait_for_load_state("networkidle")
-        page.locator("#point-undo").click()
+        print("F9 confirmed",page.locator("#workspace-save-state").inner_text())
+        with page.expect_response(lambda r: r.request.method=="POST" and "/undo" in (r.request.post_data or "")) as undo:
+            page.locator("#point-undo").click()
+        assert undo.value.ok, undo.value.status
+        print("Undo",undo.value.json().get("reverted_action"))
         page.wait_for_function("document.querySelectorAll('#point-rows button').length === 18")
+        page.locator("#point-undo:enabled").wait_for()
+        print("QC restored",page.locator("#point-review summary").inner_text())
         assert not errors, errors
     finally:
         print("errors",errors)

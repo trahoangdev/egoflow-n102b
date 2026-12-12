@@ -41,7 +41,6 @@ export function renderSupport(studio) {
     return button;
   }));
   const undo = document.getElementById("point-undo");
-  undo.disabled = !studio.sceneData.undo_available || !studio._isEditable();
   undo.onclick = () => studio._handleUndo();
   document.getElementById("point-export").onclick = () => {
     const snapshot = {scene:scene.scene_token, revision:scene.revision, track, rows};

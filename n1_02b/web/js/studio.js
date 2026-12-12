@@ -1755,6 +1755,8 @@ export class StudioController {
   }
 
   _renderDraftStatus() {
+    document.getElementById("point-undo").disabled =
+      this.savingBox || !this.sceneData?.undo_available || !this._isEditable();
     const status = document.getElementById("workspace-save-state");
     status.textContent = this.savingBox ? "Đang lưu…" : this.draftDirty ? "Chỉnh thử · chưa lưu" :
       this._selectedFrameBox()?.source === "preview" ? "Preview · chưa lưu" : "Đã đồng bộ";
@@ -1962,11 +1964,16 @@ export class StudioController {
     if (!this.allowNavigation()) return;
     if (!this.sceneData || !this.sceneData.undo_available || !this._isEditable()) return;
     try {
+      this.savingBox = true;
+      this._renderDraftStatus();
       const res = await api.undo(this.sceneToken, this.sceneData.scene.revision);
       showToast(`Undid ${res.reverted_action}.`, "ok");
       await this.reloadAll();
     } catch (err) {
       this._handleApiError(err);
+    } finally {
+      this.savingBox = false;
+      this._renderDraftStatus();
     }
   }
 
