@@ -1,0 +1,62 @@
+name: EgoFlow production
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: egoflow-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'trahoangdev/egoflow-n102b' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check tracks, QC, motion and projection
+        run: |
+          python -B test_proposal.py
+          python -B test_meeting.py
+          python -B test_motion.py
+          node --experimental-default-type=module test_camera.mjs
+      - name: Build deployable files only
+        run: |
+          python -B hosting/build.py "$RUNNER_TEMP/egoflow"
+          test -s "$RUNNER_TEMP/egoflow/public/engine/studio-core.zip"
+          test -s "$RUNNER_TEMP/egoflow/api/studio.py"
+      - name: Install Vercel CLI
+        run: npm install --global vercel@69.1.0
+      - name: Deploy existing production project
+        env:
+          VERCEL_ORG_ID: team_YnMHqwf2EXAay07NeA1732DM
+          VERCEL_PROJECT_ID: prj_IeAohbYCeeqIvYNGi6qwATJq7EmL
+          VERCEL_TOKEN: ${{ secrets.EGOFLOW_VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::Set the project token EGOFLOW_VERCEL_TOKEN in Actions secrets, then rerun."
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/egoflow"
+          vercel deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Verify public URL
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS --max-time 20 https://egoflow-g05-live.vercel.app/studio.html | cmp - "$RUNNER_TEMP/egoflow/public/studio.html"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
