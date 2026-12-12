@@ -14,3 +14,30 @@
 #motion th:first-child {text-align:left}
 #motion td:last-child {color:#08645c;font-weight:650}
 #motion small {color:#486164;line-height:1.6}
+
+#cases {scroll-margin-top:64px}
+#cases summary,#cases a {color:#08645c;font-weight:600;cursor:pointer;text-underline-offset:4px}
+#cases .gap-controls label {grid-column:1/-1}
+#cases .gap-controls select {width:100%;max-width:100%}
+#cases .gap-panel small {color:#475c60;line-height:1.6}
+#case-results {font-size:14px}
+#case-results table {width:100%;text-align:right;border-collapse:collapse;margin:12px 0}
+#case-results th:first-child {text-align:left}
+#case-results th,#case-results td {padding:9px 3px;border-bottom:1px solid #d5e2dd}
+#case-results td {font-weight:600;color:#075e57}
+.case-meter {margin:16px 0}
+.case-meter div {display:flex;justify-content:space-between;gap:6px;margin-bottom:4px}
+.case-meter i {background:#dce7e4;height:10px;display:block;border-radius:4px;overflow:hidden}
+.case-meter em {display:block;background:#0c776d;height:100%}
+.case-meter + .case-meter em {background:#627b8e}
+.case-qc {font-size:13px;padding:10px;background:#eef5f3;border-radius:5px}
+#project-home .demo-start {display:flex;gap:10px;flex-wrap:wrap;margin:18px 0;pointer-events:auto}
+#project-home .demo-start a {display:inline-flex;align-items:center;gap:12px;font:600 14px/1.35 system-ui,sans-serif;border-radius:8px;padding:11px 15px;border:1px solid #92bfb8;background:#fff;color:#095950;text-decoration:none}
+#project-home .demo-start a:first-child,#project-home .demo-start a:hover {background:#075e57;color:white;border-color:#075e57}
+#project-home .demo-start a:first-child:hover {background:#064843}
+#project-home [data-active=false] .demo-start {visibility:hidden;pointer-events:none}
+@media(max-width:720px) {
+  #project-home.vf9-experience[data-hero-variant="v4"] .vf9-beat-hero {padding-top:clamp(18px,3.4svh,40px)}
+}
+#chapter-method,#keyframes,#rgb {scroll-margin-top:64px}
+@media(max-width:600px){#project-home .demo-start {gap:6px;margin:10px 0}#project-home .demo-start a {font-size:12px;padding:9px 10px}#case-results{font-size:13px}}

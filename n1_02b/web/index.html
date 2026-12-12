@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d1117'/%3E%3Crect x='3' y='3' width='26' height='26' rx='5' fill='none' stroke='%2322d3ee' stroke-width='1.8'/%3E%3Crect x='10' y='10' width='12' height='12' rx='2' transform='rotate(45 16 16)' fill='%2322d3ee'/%3E%3C/svg%3E">
-  <title>EgoFlow · N1-02B | VF 9</title>
+  <title>EgoFlow · Gán nhãn 3D trên LiDAR và sáu camera | G05</title>
   <script>if (location.hash.startsWith("#/")) location.replace("/studio.html" + location.search + location.hash);</script>
   <link rel="stylesheet" href="/home/home.css">
   <link rel="stylesheet" href="/home/vf9_hero.css">
@@ -28,8 +28,9 @@
           <span>EgoFlow · G05</span>
         </a>
         <nav class="home-nav" aria-label="Điều hướng chính">
+          <a class="home-nav-link" href="#chapter-method">Phương pháp</a>
           <a class="home-nav-link" href="#rgb">6 camera</a>
-          <a class="home-nav-link" href="#chapter-evidence">Kết quả</a>
+          <a class="home-nav-link" href="#cases">Kết quả</a>
           <a class="home-nav-link" href="#keyframes">Nội suy</a>
           <a class="home-nav-link" id="btn-home-workspace" href="/studio.html#/">Mở Studio ↗</a>
         </nav>
@@ -95,8 +96,9 @@
           <div class="vf9-beat-overlays">
             <article class="vf9-beat-card vf9-beat-hero is-active" data-scroll-beat="0" data-active="true" aria-hidden="false">
               <h1 id="home-hero-title" tabindex="-1">Gán nhãn cùng một xe qua nhiều khung hình LiDAR</h1>
-              <p class="vf9-hero-lead">Đặt hai mốc, xem hộp 3D dự đoán rồi kiểm tra vị trí xe ở khung tiếp theo.</p>
-              <p class="vf9-scroll-cue">Cuộn ↓</p>
+              <p class="vf9-hero-lead">Đặt hai mốc cho một xe, đối chiếu hộp 3D với sáu camera và kiểm tra các khung có ít điểm LiDAR.</p>
+              <div class="demo-start"><a href="/studio.html?example=practice#/scenes/sample-scene-0002">Thử trên xe mô phỏng <span>↗</span></a><a href="/studio.html?source=local#/">Mở ZIP nuScenes</a></div>
+              <p class="vf9-scroll-cue">Cuộn để xem phương pháp ↓</p>
             </article>
 
             <article class="vf9-beat-card" data-scroll-beat="1" data-active="false" aria-hidden="true">
@@ -169,7 +171,7 @@
             <div class="rgb-actions">
               <button id="rgb-open" type="button">Chọn ZIP trên máy</button>
               <input id="rgb-file" type="file" accept=".zip" hidden>
-              <a href="/studio.html#/">Thử Studio không cần ZIP ↗</a>
+              <a href="/studio.html?source=local#/">Gán nhãn với 6 camera trong Studio ↗</a>
             </div>
           </div>
           <p id="rgb-status" role="status"></p>
@@ -208,11 +210,41 @@
           <div><p class="story-label">Dữ liệu và cách kiểm tra</p><h2>Đo trên cùng cửa sổ</h2>
           <p id="benchmark-counts">Đang tải số liệu đối chứng…</p><p id="benchmark-coverage"></p></div>
           <div><p>Hai lịch dùng cùng vật thể và khung hình. Chấm khoảng cách từ tâm dự đoán đến tâm tham chiếu ở F4, trước khi đặt mốc F4.</p>
-          <p>Studio trên web dùng ba cảnh mô phỏng. <a href="#rgb">Ảnh thật của scene-0916</a> được xem riêng từ ZIP. Nhãn tham chiếu chỉ dùng để đánh giá.</p></div>
+          <p>Studio có ba cảnh mô phỏng. <a href="/studio.html?source=local#/">Mở ZIP của nhóm</a> để gán nhãn với LiDAR và sáu ảnh thật. Gói TEAM có tám ca minh họa và hai cảnh trống. Gói benchmark có năm cảnh trống.</p></div>
         </section>
+        <section class="story-chapter" id="cases" aria-labelledby="cases-title">
+          <div>
+            <p class="story-label">Kết quả · 5 cảnh nuScenes mini</p>
+            <h2 id="cases-title">Xe phanh hoặc rẽ, hộp lệch bao xa?</h2>
+            <p id="case-takeaway">Đang đọc kết quả…</p>
+            <p>Nhóm dùng hai mốc tham chiếu, chỉ chấm khung ở giữa. Một hộp đạt nếu IoU 3D từ 0,95 trở lên. Nhãn khung giữa chỉ dùng khi chấm.</p>
+            <details>
+              <summary>Cách chọn và đọc số liệu</summary>
+              <p>84 ca có 81 cặp vật thể và khung riêng biệt. Một cặp có thể thuộc hai nhóm. Tổng chung chỉ đếm một lần. So sánh khoảng cách 2 và 4 sử dụng cùng 58 cặp có đủ mốc hai bên.</p>
+              <p>Đây là các ca do nhóm chọn. Mốc đầu và cuối lý tưởng giúp tách sai số của thuật toán. Nhóm chưa đo thời gian gán nhãn đối chứng với người dùng CVAT.</p>
+              <a href="/home/edgecases.json">Xem bảng tổng hợp JSON</a>
+            </details>
+            <p><a href="#chapter-evidence">Xem thử nghiệm thêm mốc ở F2 ↓</a></p>
+          </div>
+          <div class="gap-panel">
+            <div class="gap-controls">
+              <label>Chuyển động ở khung giữa<select id="case-group" disabled></select></label>
+              <label>Phép đo<select id="case-mode">
+                <option value="paired">So sánh trên cùng khung</option>
+                <option value="gap2">Hai mốc cách 2 khung</option>
+                <option value="gap4">Hai mốc cách 4 khung</option>
+                <option value="gap6">Hai mốc cách 6 khung</option>
+                <option value="forward1">Ngoại suy một bước</option>
+              </select></label>
+            </div>
+            <div id="case-results" role="status" aria-live="polite"></div>
+            <small id="case-note"></small>
+          </div>
+        </section>
+        <script type="module" src="/home/js/cases.js"></script>
         <section class="story-chapter result-chapter" id="chapter-evidence">
           <div><p class="story-label">Kết quả</p><h2>Thêm một mốc F2 giúp bao nhiêu?</h2>
-          <p>Cần thêm một lần đặt mốc thủ công cho mỗi cửa sổ. Thử nghiệm đo sai số tâm. Thời gian thao tác chưa được đo.</p><a href="#pose">So sánh tuyến tính và Hermite ↓</a></div>
+          <p>Thí nghiệm này đo độ lệch tâm của dự đoán ở F4. Cần thêm một mốc thủ công ở F2. Thời gian thao tác chưa được đo.</p><a href="#pose">So sánh tuyến tính và Hermite ↓</a></div>
           <p id="benchmark-status" role="status">Đang tải kết quả…</p>
           <div id="benchmark-results" hidden>
             <div class="result-bar"><span>Chỉ F0</span><strong></strong><meter min="0" max="25" title="Sai số tâm trung vị tại F4, mét">0</meter></div>
@@ -239,7 +271,7 @@
           <div class="gap-panel">
             <div class="gap-controls"><label>Tình huống<select id="pose-case" disabled></select></label></div>
             <div aria-live="polite"><div id="pose-bars"></div><p id="pose-note">Đang tải phép đo…</p></div>
-            <a href="/studio.html#/">Thử QC từng khung trong Studio ↗</a>
+            <a href="/studio.html?example=turn#/scenes/sample-scene-0001">Thử QC từng khung trong Studio ↗</a>
           </div>
         </section>
         <section class="story-chapter" id="keyframes">

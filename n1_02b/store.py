@@ -20,7 +20,7 @@ from n1_02b.production_contract import (
     AbsenceInterval,
 )
 
-SCHEMA_VERSION = "2"
+SCHEMA_VERSION = "3"
 MAX_UNDO_SNAPSHOTS_PER_SCENE = 30
 
 _COARSE_LABELS = frozenset(
@@ -586,8 +586,21 @@ class StudioStore:
                 track_ids_json TEXT NOT NULL,
                 boxes_before_json TEXT NOT NULL,
                 absences_before_json TEXT NOT NULL DEFAULT '[]',
+                settings_before_json TEXT NOT NULL DEFAULT '{}',
                 created_at_utc TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS assigned_track_ids (
+                scene_token TEXT NOT NULL REFERENCES scenes(scene_token) ON DELETE CASCADE,
+                track_id TEXT NOT NULL,
+                PRIMARY KEY (scene_token, track_id)
+            );
+            INSERT OR IGNORE INTO assigned_track_ids
+                SELECT DISTINCT scene_token, track_id FROM boxes;
+            CREATE TRIGGER IF NOT EXISTS reserve_track_id AFTER INSERT ON boxes
+            BEGIN
+                INSERT OR IGNORE INTO assigned_track_ids VALUES (NEW.scene_token, NEW.track_id);
+            END;
 
             CREATE TABLE IF NOT EXISTS absence_intervals (
                 scene_token TEXT NOT NULL REFERENCES scenes(scene_token) ON DELETE CASCADE,
@@ -630,7 +643,7 @@ class StudioStore:
             );
             """
         )
-        # Backward-compatible v1 -> v2 schema migration on existing DBs
+        # Preserve v1 and v2 snapshots when the undo schema grows.
         undo_cols = {
             row["name"]
             for row in self._conn.execute("PRAGMA table_info(undo_snapshots)").fetchall()
@@ -638,6 +651,10 @@ class StudioStore:
         if "absences_before_json" not in undo_cols:
             self._conn.execute(
                 "ALTER TABLE undo_snapshots ADD COLUMN absences_before_json TEXT NOT NULL DEFAULT '[]'"
+            )
+        if "settings_before_json" not in undo_cols:
+            self._conn.execute(
+                "ALTER TABLE undo_snapshots ADD COLUMN settings_before_json TEXT NOT NULL DEFAULT '{}'"
             )
         self._conn.execute(
             """
@@ -1340,6 +1357,13 @@ class StudioStore:
 
     # ---- Absence Intervals ----
 
+    def assigned_track_ids(self, scene_token: str) -> set[str]:
+        """Tombstones are intentionally independent of label deletion and undo."""
+        with self._lock:
+            return {row[0] for row in self._conn.execute(
+                "SELECT track_id FROM assigned_track_ids WHERE scene_token=?", (scene_token,)
+            )}
+
     def list_absence_intervals(
         self, scene_token: str, *, track_id: str | None = None
     ) -> list[AbsenceIntervalRecord]:
@@ -1530,6 +1554,7 @@ class StudioStore:
         track_ids: Sequence[str],
         boxes_before: Sequence[BoxRecord],
         absences_before: Sequence[AbsenceIntervalRecord] | None = None,
+        settings_before: dict[str, Any] | None = None,
     ) -> None:
         now = utc_now_iso()
         track_list = sorted(set(track_ids))
@@ -1555,8 +1580,8 @@ class StudioStore:
                 """
                 INSERT INTO undo_snapshots(
                     scene_token, revision_before, revision_after, action,
-                    track_ids_json, boxes_before_json, absences_before_json, created_at_utc
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    track_ids_json, boxes_before_json, absences_before_json, settings_before_json, created_at_utc
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     scene_token,
@@ -1566,6 +1591,7 @@ class StudioStore:
                     json.dumps(track_list, separators=(",", ":")),
                     json.dumps(snap_payload, separators=(",", ":")),
                     json.dumps(ab_payload, separators=(",", ":")),
+                    json.dumps(settings_before or {}, separators=(",", ":")),
                     now,
                 ),
             )
@@ -1609,6 +1635,7 @@ class StudioStore:
                 "track_ids": json.loads(row["track_ids_json"]),
                 "boxes_before": json.loads(row["boxes_before_json"]),
                 "absences_before": json.loads(ab_raw or "[]"),
+                "settings_before": json.loads(row["settings_before_json"] or "{}"),
             }
 
     def count_undo(self, scene_token: str) -> int:

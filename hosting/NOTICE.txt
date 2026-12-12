@@ -1,0 +1,7 @@
+EgoFlow uses unmodified Pyodide 0.27.7 in its optional offline worker.
+Python runtime, source and license (MPL 2.0) https://github.com/pyodide/pyodide/tree/0.27.7
+MPL 2.0 https://www.mozilla.org/MPL/2.0/
+CPython 3.12 https://docs.python.org/3.12/license.html
+SQLite https://sqlite.org/copyright.html
+The worker uses the versioned npm package and sqlite3 wheel with the integrity
+digests in hosting/runtime.py and pyodide-lock.json. No team data is bundled.

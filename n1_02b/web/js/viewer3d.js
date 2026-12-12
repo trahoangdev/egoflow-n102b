@@ -55,7 +55,7 @@ const fragmentShader = `
   }
 `;
 
-function trackColor(id) {
+export function trackColor(id) {
   let hash = 0;
   for (const c of id) hash = (Math.imul(hash, 31) + c.charCodeAt(0)) >>> 0;
   return TRACK_COLORS[hash % TRACK_COLORS.length];
@@ -325,6 +325,8 @@ export class Lidar3DViewer {
       object.quaternion.set(qx, qy, qz, qw).normalize();
       item.source = box.source;
       label.dataset.source = box.source;
+      label.dataset.track = box.track_id;
+      label.title = box.track_id;
       label.textContent = `${trackName(box)} · ${SOURCE_NAMES[box.source] || box.source}`;
     }
     for (const [trackId, item] of this.boxes) {
@@ -464,6 +466,17 @@ export class Lidar3DViewer {
       if (geometry) onDraw(geometry);
     },{signal});
     canvas.addEventListener("lostpointercapture",clear,{signal});
+  }
+
+  placementView(box) {
+    if (!this.navigation) return;
+    const nav = this.navigation;
+    nav.reset();
+    nav.setPreset("top");
+    nav.target.lerp(new THREE.Vector3(...box.center_lidar_xyz),.5);
+    nav.distance = nav.zoomGoal = Math.max(95, (Math.hypot(...box.center_lidar_xyz)/2+10)/Math.tan(12*Math.PI/180));
+    nav.update(0);
+    this.requestRender();
   }
 
   focusPoint(event) {

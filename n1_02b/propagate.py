@@ -327,7 +327,8 @@ def compute_track_interpolation(
     track_id = track_boxes[0].track_id
     absent_frames = _absent_frames_for_track(absence_intervals, track_id)
     by_frame: dict[int, BoxRecord] = {b.frame_index: b for b in track_boxes}
-    keyframes = sorted((b for b in track_boxes if b.source == "keyframe"), key=lambda b: b.frame_index)
+    keyframes = sorted((b for b in track_boxes if b.source == "keyframe" and b.review_state == "confirmed"),
+                       key=lambda b: b.frame_index)
 
     chains = _split_visible_chains(keyframes, absent_frames)
     valid_interp_frames: set[int] = set()

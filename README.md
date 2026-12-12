@@ -1,5 +1,9 @@
 # EgoFlow · G05 / N1-02B
 
+[Thực hành 16 khung](https://egoflow-g05-live.vercel.app/studio.html?example=practice#/scenes/sample-scene-0002) · [Mở ZIP trên máy](https://egoflow-g05-live.vercel.app/studio.html?source=local#/) · [Kết quả ca khó](https://egoflow-g05-live.vercel.app/#cases) · [Đối chiếu Proposal v0.6 và kịch bản demo](ACCEPTANCE_V06.md)
+
+Bản demo có 6 camera mô phỏng. Chế độ ZIP chạy Python trong trình duyệt, hỗ trợ TEAM, Dev-RGB-0916, N1-02B_benchmark và gói EgoFlow-Sensors tạo từ prepare_pilot.py. Tiến độ ZIP nằm trên trình duyệt và được phát lại khi mở cùng tệp. Chưa có đối chứng thời gian với người dùng CVAT.
+
 [Demo](https://egoflow-g05-live.vercel.app/) · [Xe rẽ 90°](https://egoflow-g05-live.vercel.app/studio.html?example=turn#/scenes/sample-scene-0001) · [So sánh mốc](https://egoflow-g05-live.vercel.app/#motion)
 
 MVP gán nhãn hộp 3D dựa trên Studio của nhóm. Mở ca xe rẽ để xem hai mốc F0 và F19 trên dữ liệu mô phỏng. Chọn F9 trong QC, đối chiếu LiDAR, chỉnh hộp nếu cần rồi nhấn K. Kiểm tra hai đoạn mới, hoàn tác hoặc xuất QC theo vật thể. Nhấn K khi chưa chỉnh chỉ xác nhận dự đoán hiện có.

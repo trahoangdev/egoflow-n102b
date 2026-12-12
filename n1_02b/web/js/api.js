@@ -1,5 +1,6 @@
 /* Thin HTTP JSON API client for N1-02B Studio. */
 
+import { localMode, localRequest } from "./local-session.js";
 import { appState } from "./state.js";
 
 export class ApiClientError extends Error {
@@ -13,6 +14,11 @@ export class ApiClientError extends Error {
 }
 
 async function request(method, path, body = undefined, { signal = undefined } = {}) {
+  if (localMode) {
+    const result = await localRequest(method, path, body, signal);
+    if (result.status !== 200) throw new ApiClientError(result.status, result.body.error, result.body.message, result.body);
+    return result.body;
+  }
   const headers = {
     "X-Actor": appState.actor || "operator",
     "X-Role": appState.role || "labeler",
@@ -95,6 +101,8 @@ export const api = {
     request("POST", `/api/scenes/${encodeURIComponent(token)}/undo`, { base_revision: baseRevision }),
   runQc: (token, checkPoints = false) =>
     request("GET", `/api/scenes/${encodeURIComponent(token)}/qc?check_points=${checkPoints ? 1 : 0}`),
+  reviewWarning: (token, payload) =>
+    request("POST", `/api/scenes/${encodeURIComponent(token)}/qc/review`, payload),
   listIssues: (token) => request("GET", `/api/scenes/${encodeURIComponent(token)}/issues`),
   createIssue: (token, payload) =>
     request("POST", `/api/scenes/${encodeURIComponent(token)}/issues`, payload),

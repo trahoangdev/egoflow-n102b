@@ -1,6 +1,7 @@
 from pathlib import Path
 import shutil
 import sys
+from runtime import build_runtime
 
 source = Path(__file__).resolve().parent
 package = source.parent / "n1_02b"
@@ -26,4 +27,5 @@ old = 'fetch(`${base}/points3d?stride=1&max_points=200000`, { signal })'
 new = 'fetch("/api/studio", { method: "POST", signal, headers: {"Content-Type":"application/json"}, body: JSON.stringify({history:[], command:["GET", `${base}/points3d?stride=1&max_points=200000`, {}]}) })'
 assert old in worker.read_text()
 worker.write_text(worker.read_text().replace(old, new))
+build_runtime(target / 'public' / 'engine')
 print(target)

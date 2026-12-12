@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from dataclasses import replace
 import gzip
 import hashlib
 import json
@@ -33,7 +34,8 @@ from n1_02b.io_formats import (
 )
 from n1_02b.metrics import oriented_bev_iou
 from n1_02b.nuscenes_mini import read_pcd_bin_xyz
-from n1_02b.frame_support import interpolation_support, prioritize_frames
+from n1_02b.frame_support import frame_support, prioritize_frames
+from n1_02b.review import check_coverage, warning_state
 from n1_02b.production_contract import (
     TAXONOMY_VERSION,
     VISIBILITY_STATES,
@@ -50,7 +52,6 @@ from n1_02b.propagate import (
     SUPPORTED_CURVE_MODES,
     compute_bounded_extrapolation,
     compute_track_interpolation,
-    compute_track_propagation,
 )
 from n1_02b.quality import run_auto_qc
 from n1_02b.sample_data import generate_sample_dataset
@@ -601,6 +602,7 @@ class StudioService:
     def __init__(self, store: StudioStore, config: AppConfig) -> None:
         self.store = store
         self.config = config
+        self._support_cache = {}
 
     def close(self) -> None:
         self.store.close()
@@ -748,9 +750,10 @@ class StudioService:
         edited_frame_index: int | None = None,
         extrapolation_end: int | None = None,
     ) -> list[int]:
-        if not scene.auto_interpolate:
-            return []
         tboxes = self.store.list_track_boxes(scene.scene_token, track_id)
+        if not scene.auto_interpolate:
+            return [i for kind in ("interpolated", "propagated")
+                    for i in self._withdraw_predictions(scene.scene_token, track_id, tboxes, kind)]
         absences = self.store.list_absence_intervals(scene.scene_token, track_id=track_id)
         to_upsert, to_delete = compute_track_interpolation(
             frames,
@@ -760,11 +763,14 @@ class StudioService:
             absence_intervals=absences,
             edited_frame_index=edited_frame_index,
         )
-        extrapolated = compute_bounded_extrapolation(frames, tboxes, absences, end_frame=extrapolation_end)
+        # Deleting the last anchor can turn former interior frames into a tail.
+        # Ignore the drafts scheduled for deletion when testing occupancy.
+        remaining = [b for b in tboxes if b.frame_index not in to_delete]
+        extrapolated = compute_bounded_extrapolation(frames, remaining, absences, end_frame=extrapolation_end)
         predicted = {spec.frame_index for spec in extrapolated}
         previous = {
             b.frame_index: b for b in tboxes
-            if b.source == "propagated" and b.method_used == BOUNDED_EXTRAPOLATION_METHOD
+            if b.source == "propagated"
         }
         stale = sorted(previous.keys() - predicted)
         changed: list[int] = list(stale)
@@ -800,12 +806,18 @@ class StudioService:
                 size_wlh=spec.size_wlh,
                 rotation_wxyz=spec.rotation_wxyz,
                 score=spec.score,
-                attributes=spec.attributes,
+                attributes=dict(spec.attributes, qc_revision=scene.revision + 1),
                 source_anchors=spec.source_anchors,
                 updated_by=actor,
             )
             changed.append(spec.frame_index)
         return sorted(set(changed))
+
+    def _withdraw_predictions(self, token, track_id, boxes, kind):
+        indices = [b.frame_index for b in boxes if b.source == kind]
+        if indices:
+            self.store.delete_track_boxes(token, track_id, frame_indices=indices, source_filter=kind)
+        return indices
 
     def _auto_claim_if_needed(self, scene: SceneRecord, actor: str) -> dict[str, Any]:
         updates: dict[str, Any] = {}
@@ -816,7 +828,7 @@ class StudioService:
         return updates
 
     def _allocate_track_id(self, scene_token: str, class_name: str) -> str:
-        existing = {b.track_id for b in self.store.list_boxes(scene_token)}
+        existing = self.store.assigned_track_ids(scene_token)
         base = str(class_name or "obj").split(".")[-1].split("_")[0].lower()
         prefix = "".join(ch for ch in base if ch.isalnum()) or "obj"
         idx = 1
@@ -1029,7 +1041,8 @@ class StudioService:
             fs = fr.to_summary_dict()
             fboxes = boxes_by_frame.get(fr.frame_index, [])
             sensor_avail = self._frame_sensor_available(scene, fr)
-            for row in interpolation_support(fr, fboxes, Path(scene.dataroot) if sensor_avail else None):
+            for row in frame_support(fr, fboxes, Path(scene.dataroot) if sensor_avail else None,
+                                     self._support_cache):
                 support.setdefault(row["track_id"], []).append(row)
             if not sensor_avail:
                 missing_sensor_frames.append(fr.frame_index)
@@ -1041,6 +1054,15 @@ class StudioService:
             frame_summaries.append(fs)
 
         prioritize_frames(support, boxes, frames)
+        warnings, decisions = warning_state(support, boxes, events)
+        coverage = check_coverage(scene, boxes, absences, warnings, issues)
+        for track_id, track in tracks_map.items():
+            track.update(coverage["lifetimes"][track_id])
+        interpolation = {}
+        for track_id, rows in support.items():
+            interior = [row for row in rows if row["source"] == "interpolated"]
+            if interior:
+                interpolation[track_id] = interior
 
         return {
             "scene": scene.to_dict(),
@@ -1052,13 +1074,46 @@ class StudioService:
             "class_counts_scene": _class_counts_unique_tracks(boxes),
             "absence_intervals": [ab.to_dict() for ab in absences],
             "missing_sensor_frames": missing_sensor_frames,
-            "interpolation_qc": support,
+            "interpolation_qc": interpolation,
+            "point_support": support,
+            "point_warnings": warnings,
+            "point_history": decisions,
+            "coverage": coverage,
             "review_summary": review_summary,
             "undo_available": self.store.count_undo(scene.scene_token) > 0,
             "supported_curve_modes": list(SUPPORTED_CURVE_MODES),
         }
 
+    def review_warning(self, token: str, payload: dict[str, Any]) -> dict[str, Any]:
+        with self.store.tx():
+            scene = self._require_scene(token)
+            self._check_revision(scene, payload.get("base_revision"))
+            self._require_editable(scene)
+            actor, role = _validate_actor_role(payload.get("actor"), payload.get("role"))
+            warnings = self.get_scene(token)["point_warnings"]
+            current = next((w for w in warnings if w["warning_id"] == payload.get("warning_id")), None)
+            if current is None:
+                raise ConflictError("stale_warning", "Cảnh báo đã thay đổi. Hãy mở lại QC.")
+            state = payload.get("state")
+            if state not in ("acknowledged", "resolved", "unread"):
+                raise BadRequestError("invalid_decision", "Trạng thái QC không hợp lệ.")
+            decision = dict(warning_id=current["warning_id"], state=state, points=current["points"],
+                            reasons=current["reasons"], source=current["source"],
+                            note=str(payload.get("note") or "").strip()[:500])
+            if isinstance(payload.get("client_time_ms"), int):
+                decision["client_time_ms"] = payload["client_time_ms"]
+            revision = scene.revision + 1
+            self.store.update_scene_fields(scene.scene_token, revision=revision)
+            self.store.append_event(scene_token=scene.scene_token, revision=revision, role=role,
+                actor=actor, action="point_review", track_id=current["track_id"], frame_index=current["frame"],
+                summary=f"QC {current['track_id']} F{current['frame']} · {state}", payload=decision)
+            return {"revision": revision, **decision}
+
     def update_scene_settings(self, scene_token_or_name: str, payload: dict[str, Any]) -> dict[str, Any]:
+        with self.store.tx():
+            return self._apply_scene_settings(scene_token_or_name, payload)
+
+    def _apply_scene_settings(self, scene_token_or_name: str, payload: dict[str, Any]) -> dict[str, Any]:
         scene = self._require_scene(scene_token_or_name)
         actor, role = _validate_actor_role(payload.get("actor"), payload.get("role"))
         if "base_revision" in payload and payload["base_revision"] is not None:
@@ -1066,7 +1121,9 @@ class StudioService:
 
         updates: dict[str, Any] = {}
         if "auto_interpolate" in payload:
-            updates["auto_interpolate"] = bool(payload["auto_interpolate"])
+            if not isinstance(payload["auto_interpolate"], bool):
+                raise BadRequestError("invalid_auto_interpolate", "Expected a boolean")
+            updates["auto_interpolate"] = payload["auto_interpolate"]
         if "curve_mode" in payload:
             cm = str(payload["curve_mode"]).strip().lower()
             if cm not in SUPPORTED_CURVE_MODES:
@@ -1085,6 +1142,22 @@ class StudioService:
             return {"scene": scene.to_dict(), "revision": scene.revision}
 
         new_rev = scene.revision + 1
+        previous = {k: getattr(scene, k) for k in ("auto_interpolate", "curve_mode")
+                    if k in updates and updates[k] != getattr(scene, k)}
+        if previous:
+            self._require_editable(scene)
+            self._check_revision(scene, payload.get("base_revision"))
+            boxes = self.store.list_boxes(scene.scene_token)
+            tracks = sorted({b.track_id for b in boxes if b.source in ("keyframe", "interpolated", "propagated")})
+            self.store.push_undo(
+                scene_token=scene.scene_token, revision_before=scene.revision,
+                revision_after=new_rev, action="prediction_settings", track_ids=tracks,
+                boxes_before=[b for b in boxes if b.track_id in tracks], settings_before=previous,
+            )
+            frames = self.store.list_frames(scene.scene_token)
+            settings = replace(scene, **updates)
+            for tid in tracks:
+                self._sync_track_predictions(settings, frames, tid, actor)
         updates["revision"] = new_rev
         updated = self.store.update_scene_fields(scene.scene_token, **updates)
         self.store.append_event(
@@ -1116,6 +1189,8 @@ class StudioService:
         updates: dict[str, Any] = {"revision": new_rev}
         summary = ""
 
+        if action in ("submit_qa", "approve") and not self.get_scene(scene.scene_token)["coverage"]["ready_for_qa"]:
+            raise ConflictError("incomplete_scene", "Hãy kiểm tra phạm vi, nhãn nháp và cảnh báo trong mục Xuất nhãn.")
         if action == "claim":
             if scene.status not in ("todo", "pre_labeled", "rework"):
                 raise ConflictError(
@@ -1288,7 +1363,9 @@ class StudioService:
                 stride=eff_stride,
                 max_points=self.config.max_points_3d,
             )
-            points_xyz = [[round(x, 3), round(y, 3), round(z, 3)] for x, y, z in pts]
+            # Keep float32 sensor precision. Rounding here can change QC counts
+            # for points on a face of the selected cuboid.
+            points_xyz = [list(xyz) for xyz in pts]
 
         frame_dict = frame.to_summary_dict()
         frame_dict["camera_models"] = {
@@ -1361,7 +1438,7 @@ class StudioService:
             pcd_path = Path(scene.dataroot) / frame.lidar_filename
             pts = read_pcd_bin_xyz(pcd_path, stride=eff_stride, max_points=eff_max)
             for x, y, z in pts:
-                flat.extend((round(x, 3), round(y, 3), round(z, 3)))
+                flat.extend((x, y, z))
         return {
             "scene_token": scene.scene_token,
             "frame_index": frame_index,
@@ -2111,6 +2188,12 @@ class StudioService:
             parent_coarse = cat_rec.parent_coarse_label
 
         track_id = track_id_raw or self._allocate_track_id(scene.scene_token, class_name)
+        if track_id_raw and not existing_track_boxes and track_id in self.store.assigned_track_ids(scene.scene_token):
+            raise ConflictError("retired_track", "ID đã dùng cho vật thể đã xóa. Hãy tạo vật thể mới.")
+        if any(a.contains(frame.frame_index) for a in self.store.list_absence_intervals(
+            scene.scene_token, track_id=track_id
+        )):
+            raise ConflictError("track_outside", "Khung nằm ngoài phạm vi. Mở lại track trước khi đặt mốc.")
         if not track_id_raw:
             existing_track_boxes = []
 
@@ -2127,8 +2210,7 @@ class StudioService:
         attrs = dict(existing_here.attributes if existing_here else {})
         if isinstance(payload.get("attributes"), dict):
             attrs.update(payload["attributes"])
-        if payload.get("auto_extrapolate") is True:
-            attrs["auto_extrapolate"] = True
+        attrs["auto_extrapolate"] = payload.get("auto_extrapolate", True) is not False
 
         # Normalize visibility & legacy occlusion cleanly
         raw_vis = payload.get("visibility") or attrs.get("visibility")
@@ -2156,7 +2238,8 @@ class StudioService:
         det_tid = attrs.get("detector_track_id") or (existing_here.detector_track_id if existing_here else None)
         if det_tid:
             attrs["detector_track_id"] = str(det_tid)
-        attrs["human_edited"] = True
+        attrs["qc_revision"] = scene.revision + 1
+        attrs["human_edited"] = actor != "demo-reference"
         attrs["provenance"] = {
             "source_kind": "confirmed_anchor",
             "review_state": review_state,
@@ -2256,6 +2339,12 @@ class StudioService:
         }
 
     def delete_box(
+        self, scene_token_or_name: str, frame_index: int, track_id: str, **options
+    ) -> dict[str, Any]:
+        with self.store.tx():
+            return self._delete_box(scene_token_or_name, frame_index, track_id, **options)
+
+    def _delete_box(
         self,
         scene_token_or_name: str,
         frame_index: int,
@@ -2275,6 +2364,7 @@ class StudioService:
         target = next((b for b in tboxes if b.frame_index == frame.frame_index), None)
         if target is None:
             raise NotFoundError("box_not_found", f"Box {track_id} not found at F{frame_index}")
+        self._guard_last_anchor(target, tboxes)
 
         new_rev = scene.revision + 1
         self.store.push_undo(
@@ -2316,7 +2406,16 @@ class StudioService:
             "undo_available": self.store.count_undo(scene.scene_token) > 0,
         }
 
+    @staticmethod
+    def _guard_last_anchor(target, boxes):
+        if target.source == "keyframe" and sum(b.source == "keyframe" for b in boxes) == 1:
+            raise ConflictError("last_anchor", "Đây là mốc cuối. Chọn Xóa vật thể nếu muốn xóa cả track.")
+
     def apply_track_op(self, scene_token_or_name: str, payload: dict[str, Any]) -> dict[str, Any]:
+        with self.store.tx():
+            return self._apply_track_op(scene_token_or_name, payload)
+
+    def _apply_track_op(self, scene_token_or_name: str, payload: dict[str, Any]) -> dict[str, Any]:
         scene = self._require_scene(scene_token_or_name)
         self._require_editable(scene)
         actor, role = _validate_actor_role(payload.get("actor"), payload.get("role"))
@@ -2648,6 +2747,8 @@ class StudioService:
             if op == "confirm_keyframe":
                 fidx = payload.get("frame_index")
                 self._require_frame(scene.scene_token, fidx)
+                if any(a.contains(fidx) for a in track_absences):
+                    raise ConflictError("track_outside", "Mở lại track trước khi đặt mốc ngoài phạm vi.")
                 target = next((b for b in tboxes if b.frame_index == fidx), None)
                 if target is None:
                     raise NotFoundError("box_not_found", f"Box {track_id} not found at F{fidx}")
@@ -2675,8 +2776,7 @@ class StudioService:
                     parent_coarse = cat_rec.parent_coarse_label
 
                 attrs = dict(target.attributes)
-                if payload.get("auto_extrapolate") is True:
-                    attrs["auto_extrapolate"] = True
+                attrs["auto_extrapolate"] = payload.get("auto_extrapolate", True) is not False
                 attrs["granularity"] = granularity
                 attrs["needs_categorization"] = needs_cat
                 if parent_coarse is not None:
@@ -2684,6 +2784,7 @@ class StudioService:
                 review_state = "needs_categorization" if needs_cat else "confirmed"
                 attrs["review_state"] = review_state
                 attrs["visibility"] = target.visibility
+                attrs["qc_revision"] = new_rev
                 attrs["human_edited"] = True
                 if target.detector_track_id:
                     attrs["detector_track_id"] = target.detector_track_id
@@ -2735,19 +2836,17 @@ class StudioService:
                 self._require_frame(scene.scene_token, fidx)
                 direction = str(payload.get("direction") or "forward").strip().lower()
                 steps = payload.get("steps", 2)
-                overwrite = bool(payload.get("overwrite", False))
-                try:
-                    specs = compute_track_propagation(
-                        frames,
-                        tboxes,
-                        from_frame_index=fidx,
-                        direction=direction,
-                        steps=steps,
-                        overwrite=overwrite,
-                        absence_intervals=track_absences,
-                    )
-                except ValueError as exc:
-                    raise BadRequestError("invalid_propagation", str(exc)) from exc
+                anchors = [b for b in tboxes if b.source == "keyframe" and b.review_state == "confirmed"]
+                if len(anchors) < 2 or fidx != anchors[-1].frame_index or direction != "forward":
+                    raise BadRequestError("unbounded_source", "Chỉ ngoại suy từ mốc cuối khi cùng track có ít nhất hai mốc.")
+                if type(steps) is not int or steps < 1 or steps > anchors[-1].frame_index - anchors[-2].frame_index:
+                    raise BadRequestError("unbounded_steps", "Số bước vượt khoảng cách giữa hai mốc cuối.")
+                occupied = {box.frame_index for box in tboxes}
+                specs = [spec for spec in compute_bounded_extrapolation(
+                    frames, tboxes, track_absences, end_frame=fidx + steps
+                ) if spec.frame_index not in occupied]
+                if not specs:
+                    raise ConflictError("no_targets", "Đã đủ dự đoán trong phạm vi của hai mốc cuối.")
 
                 self.store.push_undo(
                     scene_token=scene.scene_token,
@@ -2772,7 +2871,7 @@ class StudioService:
                         size_wlh=spec.size_wlh,
                         rotation_wxyz=spec.rotation_wxyz,
                         score=spec.score,
-                        attributes=spec.attributes,
+                        attributes=dict(spec.attributes, qc_revision=scene.revision + 1),
                         source_anchors=spec.source_anchors,
                         updated_by=actor,
                     )
@@ -2815,7 +2914,7 @@ class StudioService:
                         size_wlh=spec.size_wlh,
                         rotation_wxyz=spec.rotation_wxyz,
                         score=spec.score,
-                        attributes=spec.attributes,
+                        attributes=dict(spec.attributes, qc_revision=scene.revision + 1),
                         source_anchors=spec.source_anchors,
                         updated_by=actor,
                     )
@@ -2888,6 +2987,7 @@ class StudioService:
                 target = next((b for b in tboxes if b.frame_index == fidx), None)
                 if target is None:
                     raise NotFoundError("box_not_found", f"Box {track_id} not found at F{fidx}")
+                self._guard_last_anchor(target, tboxes)
                 self.store.push_undo(
                     scene_token=scene.scene_token,
                     revision_before=scene.revision,
@@ -2950,6 +3050,12 @@ class StudioService:
                 note = str(payload.get("note") or "").strip()
                 delete_drafts = bool(payload.get("delete_drafts", True))
                 delete_all = bool(payload.get("delete_all", False))
+                if any(sf <= b.frame_index <= ef and b.source == "keyframe" for b in tboxes):
+                    raise ConflictError("anchor_conflict", "Khoảng vắng chứa mốc đã xác nhận. Hãy xử lý mốc trước.")
+                if reason == "exited_scene" and (ef != frames[-1].frame_index or sf <= tboxes[0].frame_index):
+                    raise BadRequestError("invalid_end", "Phạm vi kết thúc track không hợp lệ.")
+                if reason == "exited_scene":
+                    delete_drafts = True
 
                 self.store.push_undo(
                     scene_token=scene.scene_token,
@@ -3225,6 +3331,8 @@ class StudioService:
                     for b in tboxes
                     if (b.frame_index > fidx if direction == "after" else b.frame_index < fidx)
                 ]
+                if any(b.source == "keyframe" and b.frame_index in to_remove for b in tboxes):
+                    raise ConflictError("anchor_conflict", "Không thể cắt qua mốc đã xác nhận. Hãy xử lý mốc trước.")
                 self.store.push_undo(
                     scene_token=scene.scene_token,
                     revision_before=scene.revision,
@@ -3427,6 +3535,10 @@ class StudioService:
         return res_out
 
     def undo(self, scene_token_or_name: str, payload: dict[str, Any]) -> dict[str, Any]:
+        with self.store.tx():
+            return self._restore_undo(scene_token_or_name, payload)
+
+    def _restore_undo(self, scene_token_or_name: str, payload: dict[str, Any]) -> dict[str, Any]:
         scene = self._require_scene(scene_token_or_name)
         self._require_editable(scene)
         actor, role = _validate_actor_role(payload.get("actor"), payload.get("role"))
@@ -3443,7 +3555,7 @@ class StudioService:
             absences_before=snap.get("absences_before"),
         )
         new_rev = scene.revision + 1
-        updated = self.store.update_scene_fields(scene.scene_token, revision=new_rev)
+        updated = self.store.update_scene_fields(scene.scene_token, revision=new_rev, **snap["settings_before"])
         self.store.append_event(
             scene_token=scene.scene_token,
             revision=new_rev,
@@ -4357,7 +4469,11 @@ class StudioService:
         events = self.store.list_events(scene.scene_token, ascending=True)
         absences = self.store.list_absence_intervals(scene.scene_token)
         metrics = compute_scene_metrics(events, boxes, issues)
-        return build_export_payload(
+        details = self.get_scene(scene.scene_token)
+        coverage = details["coverage"]
+        if coverage["duplicate_pairs"] or coverage["invalid_pairs"]:
+            raise ConflictError("invalid_labels", "Có nhãn trùng hoặc ngoài phạm vi, cần xử lý trước khi xuất.")
+        export, _ = build_export_payload(
             scene,
             frames,
             boxes,
@@ -4367,6 +4483,14 @@ class StudioService:
             fmt=fmt,
             absence_intervals=absences,
         )
+        export.update(coverage=coverage, point_warnings=details["point_warnings"],
+                      point_history=details["point_history"],
+                      release_ready=export["release_ready"] and coverage["ready_for_qa"])
+        if fmt == "standard":
+            for track in export["tracks"]:
+                track.update(coverage["lifetimes"][track["track_id"]])
+        canonical = json.dumps(export, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        return export, hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
     def release_scene(self, scene_token_or_name: str, payload: dict[str, Any]) -> dict[str, Any]:
         scene = self._require_scene(scene_token_or_name)
@@ -4390,6 +4514,8 @@ class StudioService:
 
         fmt = str(payload.get("format") or "standard").strip().lower()
         export_payload, sha = self.export_scene(scene.scene_token, fmt=fmt)
+        if not export_payload["release_ready"]:
+            raise ConflictError("incomplete_scene", "Cảnh chưa đủ điều kiện phát hành.")
         boxes = self.store.list_boxes(scene.scene_token)
         track_count = len({b.track_id for b in boxes})
 

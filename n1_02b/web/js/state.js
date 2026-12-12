@@ -163,21 +163,21 @@ export function showToast(message, kind = "info") {
   const region = document.getElementById("toast-region");
   if (!region) return;
   const item = el("div", { class: "toast", dataset: { kind } }, message);
+  if (region.lastElementChild?.textContent===message) region.lastElementChild.remove();
+  while (region.children.length>=2) region.firstElementChild.remove();
   region.appendChild(item);
   window.setTimeout(() => {
     item.remove();
   }, 3600);
 }
 
-// Keep the data ID for API operations. Assign each track a compact display number per scene.
-const trackNumbers = new Map();
+// Use the persistent ID, independent of list order, reloading and deleted siblings.
 export function trackName(track) {
   const category = track.nuscenes_category || track.class_name;
   const label = category === "proposal.class_agnostic" ? "Chưa phân lớp" : formatCategoryShort(category);
-  if (track.isNew) return label + " · mới";
-  const key = location.hash;
-  if (!trackNumbers.has(key)) trackNumbers.set(key, new Map());
-  const numbers = trackNumbers.get(key);
-  if (!numbers.has(track.track_id)) numbers.set(track.track_id, numbers.size + 1);
-  return label + " #" + numbers.get(track.track_id);
+  if (track.isNew || !track.track_id) return label + " · mới";
+  const id = track.track_id;
+  const number = id.match(/^(?:car|truck|bicycle|bus|pedestrian|motorcycle)-(\d+)$/i);
+  const suffix = number ? "#" + number[1] : id.length <= 13 ? id : id.slice(0,5) + "…" + id.slice(-5);
+  return label + " " + suffix;
 }

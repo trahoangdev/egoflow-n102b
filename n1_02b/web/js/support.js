@@ -1,3 +1,4 @@
+import { reasons } from "./review.js";
 const panel = document.getElementById("point-review");
 let previous;
 export function renderSupport(studio) {
@@ -9,14 +10,15 @@ export function renderSupport(studio) {
     previous = null;
     return;
   }
-  const alerts = rows.filter(row => row.reasons?.length || row.status !== "observed").length;
+  const active = rows.filter(row => row.state !== "resolved" && (row.reasons?.length || row.status !== "observed"));
+  const alerts = active.length;
   const current = rows.find(row => row.frame === studio.frameIndex);
   const label = row => row.points == null ? "Thiếu LiDAR" : row.points + " điểm";
   panel.querySelector("summary").textContent = "QC nội suy · " + rows.length + " khung · " + alerts + " cần chú ý" +
     (current ? " · F" + current.frame + " có " + label(current) : "");
   if (previous !== rows) panel.open = true;
   previous = rows;
-  const priority = rows.find(row => row.priority);
+  const priority = active.find(row=>row.priority) || active[0];
   const focus = document.getElementById("priority-frame");
   focus.hidden = !priority;
   const inspect = async row => {
@@ -24,9 +26,7 @@ export function renderSupport(studio) {
     if (studio.frameIndex === row.frame && studio.selectedTrackId === track) studio._focusSelected();
   };
   if (priority) {
-    const names = {turn:"đổi hướng " + priority.yaw_delta_deg + "°", moving_gap:"mốc xa",
-      speed_change:"tốc độ thay đổi", missing:"thiếu LiDAR", low:"ít điểm"};
-    focus.textContent = "Xem F" + priority.frame + " · " + priority.reasons.map(k => names[k]).join(", ");
+    focus.textContent = "Xem F" + priority.frame + " · " + reasons(priority);
     focus.onclick = () => inspect(priority);
   }
   document.getElementById("point-rows").replaceChildren(...rows.map(row => {
@@ -36,7 +36,8 @@ export function renderSupport(studio) {
     button.dataset.status = row.status;
     button.setAttribute("aria-current", String(row === current));
     button.textContent = "F" + row.frame + " · " + label(row) + (row.status === "low" ? " · Ít điểm" : "");
-    if (row.reasons?.length) button.textContent += " •";
+    if (row.state==="resolved") button.textContent += " · Đã xử lý";
+    else if (row.reasons?.length) button.textContent += " •";
     button.onclick = () => inspect(row);
     return button;
   }));

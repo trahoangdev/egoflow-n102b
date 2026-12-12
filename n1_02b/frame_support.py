@@ -5,20 +5,45 @@ from .quality import count_points_in_lidar_box
 
 
 def interpolation_support(frame, boxes, root):
-    drafts = [box for box in boxes if box.source == "interpolated"]
-    if not drafts:
+    """Compatibility iterator for the original interpolation-only export."""
+    for row in frame_support(frame, [b for b in boxes if b.source == "interpolated"], root):
+        yield row
+
+
+def frame_support(frame, boxes, root, cache=None):
+    """Count all returns once per geometry. Never evaluate an unsaved preview."""
+    saved = [b for b in boxes if b.source in ("interpolated", "keyframe", "propagated")]
+    if not saved:
         return
+    points = None
+    path = root / frame.lidar_filename if root else None
     try:
-        points = read_pcd_bin_xyz(root / frame.lidar_filename, stride=1) if root else None
-    except (OSError, ValueError):
-        points = None
-    for box in drafts:
+        version = (str(path), path.stat().st_mtime_ns) if path else None
+    except OSError:
+        version = None
+    for box in saved:
         count = None
-        if points is not None:
-            center, rotation = box_global_to_lidar(box.center_xyz, box.rotation_wxyz, frame.lidar_calib, frame.lidar_ego_pose)
-            count = count_points_in_lidar_box(points, center, box.size_wlh, rotation)
+        if version:
+            key = (version, frame.sample_token, box.center_xyz, box.size_wlh, box.rotation_wxyz)
+            if cache is not None and key in cache:
+                count = cache[key]
+            else:
+                if points is None:
+                    try:
+                        points = read_pcd_bin_xyz(path, stride=1)
+                    except (OSError, ValueError):
+                        version = None
+                if points is not None:
+                    center, rotation = box_global_to_lidar(
+                        box.center_xyz, box.rotation_wxyz, frame.lidar_calib, frame.lidar_ego_pose
+                    )
+                    count = count_points_in_lidar_box(points, center, box.size_wlh, rotation)
+                    if cache is not None:
+                        if len(cache) >= 8192:
+                            cache.clear()
+                        cache[key] = count
         yield {
-            "track_id": box.track_id, "frame": frame.frame_index,
+            "track_id": box.track_id, "frame": frame.frame_index, "source": box.source,
             "points": count, "anchors": list(box.source_anchors),
             "method": box.method_used, "review": box.review_state,
             "status": "missing" if count is None else "low" if count < MIN_LIDAR_POINT_SUPPORT else "observed",
@@ -40,8 +65,13 @@ def prioritize_frames(support, boxes, frames):
         spans = {}
         for row in rows:
             row["reasons"] = [] if row["status"] == "observed" else [row["status"]]
-            if len(row["anchors"]) == 2:
+            if row.get("source", "interpolated") == "interpolated" and len(row["anchors"]) == 2:
                 spans.setdefault(tuple(row["anchors"]), []).append(row)
+        for before, after in zip(rows, rows[1:]):
+            if (after["frame"] == before["frame"] + 1 and (before.get("points") or 0) >= 12
+                    and after.get("points") is not None and 3 * after["points"] <= before["points"]):
+                after["reasons"].append("drop")
+                after["previous_points"] = before["points"]
         speeds = {}
         for (a, b), group in sorted(spans.items()):
             if a not in anchors or b not in anchors or b <= a:
@@ -65,7 +95,7 @@ def prioritize_frames(support, boxes, frames):
                 middle["reasons"].extend(reasons)
                 middle["yaw_delta_deg"] = round(angle, 1)
                 middle["displacement_m"] = round(distance, 2)
-        flagged = [r for r in rows if r["reasons"]]
+        flagged = [r for r in rows if r["reasons"] and r.get("source", "interpolated") == "interpolated"]
         if flagged:
             best = max(flagged, key=lambda r: (len(r["reasons"]), r["status"] == "low", -r["frame"]))
             best["priority"] = True

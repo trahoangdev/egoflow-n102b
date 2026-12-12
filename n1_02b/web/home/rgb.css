@@ -26,7 +26,7 @@
 @media(max-width:720px){
  #rgb-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
  #rgb-frame {order:5;flex-basis:100%}
- #project-home .home-nav a:nth-child(2),#project-home .home-nav a:nth-child(3){display:none}
+ #project-home .home-nav a:not([href="#cases"]):not(#btn-home-workspace){display:none}
  #project-home.vf9-experience #btn-home-workspace.home-nav-link {padding-inline:9px}
 }
 @media(max-width:420px){#project-home.vf9-experience .home-nav-link {font-size:12px;padding-inline:4px}#project-home.vf9-experience .home-brand {font-size:13px;gap:4px}#project-home .brand-mark {display:none}}

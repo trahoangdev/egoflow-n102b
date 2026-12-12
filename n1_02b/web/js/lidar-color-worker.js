@@ -21,7 +21,8 @@ async function colorFrame({ job, sceneToken, frame, initialPositions }, signal) 
     if (!frame.camera_channels.includes(channel)) return [];
     const model = cameraModel(frame, channel);
     if (!model) return [];
-    const image = fetch(`${base}/camera/${channel}`, { signal })
+    const image = frame.local ? Promise.resolve(frame.images?.[channel] || null)
+      : fetch(frame.simulated ? frame.camera_models[channel].image_url : `${base}/camera/${channel}`, { signal })
       .then(response => response.ok ? response.blob() : null)
       .catch(() => null);
     return [{ channel, model, image }];
@@ -30,8 +31,8 @@ async function colorFrame({ job, sceneToken, frame, initialPositions }, signal) 
   // The frame payload obeys the server's configured display cap. Request the
   // full available sweep using the existing read-only XYZ endpoint.
   let positions = initialPositions;
-  let fullSweep = false;
-  try {
+  let fullSweep = !!frame.local;
+  if (!frame.local) try {
     const response = await fetch(`${base}/points3d?stride=1&max_points=200000`, { signal });
     if (response.ok) {
       const data = await response.json();
@@ -58,6 +59,8 @@ async function colorFrame({ job, sceneToken, frame, initialPositions }, signal) 
       try {
         bitmap = await createImageBitmap(blob);
         signal.throwIfAborted();
+        const metadata = frame.camera_models[channel];
+        if (bitmap.width !== metadata.width || bitmap.height !== metadata.height) continue;
         canvas.width = bitmap.width;
         canvas.height = bitmap.height;
         context.drawImage(bitmap, 0, 0);

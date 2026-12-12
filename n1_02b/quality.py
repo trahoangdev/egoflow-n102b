@@ -53,22 +53,22 @@ def count_points_in_lidar_box(
     size_wlh: Vec3,
     rot_lidar_wxyz: QuatWXYZ,
 ) -> int:
-    """Count 3D LiDAR points strictly inside an oriented bounding box (pure stdlib)."""
+    """Count points on or inside the OBB, with 10 µm for float32 face rounding."""
     cx, cy, cz = center_lidar_xyz
-    hw = 0.5 * float(size_wlh[0])
-    hl = 0.5 * float(size_wlh[1])
-    hh = 0.5 * float(size_wlh[2])
-    r_xy_sq = hw * hw + hl * hl + 1e-6
+    eps = 1e-5
+    hw = 0.5 * float(size_wlh[0]) + eps
+    hl = 0.5 * float(size_wlh[1]) + eps
+    hh = 0.5 * float(size_wlh[2]) + eps
+    # The horizontal radius alone rejects valid corners of tilted cuboids.
+    radius_sq = hw * hw + hl * hl + hh * hh + 1e-6
     q_inv = quat_conj(quat_normalize(rot_lidar_wxyz))
 
     count = 0
     for px, py, pz in points_xyz:
         dx = px - cx
         dy = py - cy
-        if dx * dx + dy * dy > r_xy_sq:
-            continue
         dz = pz - cz
-        if abs(dz) > hh + 0.2:
+        if dx * dx + dy * dy + dz * dz > radius_sq:
             continue
         lx, ly, lz = quat_rotate_vec(q_inv, (dx, dy, dz))
         if abs(lx) <= hl and abs(ly) <= hw and abs(lz) <= hh:

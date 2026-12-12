@@ -429,6 +429,10 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                 body = self._inject_actor_headers(self._read_json_body())
                 self._send_json(HTTPStatus.OK, svc.apply_track_op(token, body))
                 return
+            if segs[3:] == ["qc", "review"]:
+                body = self._inject_actor_headers(self._read_json_body())
+                self._send_json(HTTPStatus.OK, svc.review_warning(token, body))
+                return
             if segs[3:] == ["undo"]:
                 body = self._inject_actor_headers(self._read_json_body())
                 self._send_json(HTTPStatus.OK, svc.undo(token, body))

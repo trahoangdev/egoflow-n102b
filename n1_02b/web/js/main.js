@@ -1,6 +1,7 @@
 /* Application bootstrap, hash router, theme & operator session controls. */
 
 import { api } from "./api.js";
+import { chooseDataset, resetProgress, dataset } from "./local-session.js";
 import { QueueController } from "./queue.js";
 import { appState, setTaxonomy, showToast, updatePrefs } from "./state.js";
 import { StudioController } from "./studio.js";
@@ -9,7 +10,7 @@ function applyTheme(theme) {
   document.body.dataset.theme = theme;
   const btn = document.getElementById("btn-theme-toggle");
   if (btn) {
-    btn.textContent = theme === "light" ? "Dark" : "Light";
+    btn.textContent = theme === "light" ? "Giao diện tối" : "Giao diện sáng";
     btn.setAttribute("aria-pressed", String(theme === "light"));
   }
 }
@@ -45,6 +46,8 @@ async function bootstrap() {
     };
   }
   wireDialogDismissal();
+  await chooseDataset();
+  document.getElementById("reset-progress").onclick = resetProgress;
 
   const actorInput = document.getElementById("input-actor");
   const roleSelect = document.getElementById("select-role");
@@ -109,11 +112,23 @@ async function bootstrap() {
     viewStudioEl.hidden = !editor;
     if (match) {
       await studio.enter(decodeURIComponent(match[1]));
-      if (match[1] === "sample-scene-0001" && new URLSearchParams(location.search).get("example") === "turn"
+      if (studio.resumed && studio.sceneToken===match[1] && studio._selectedFrameBox()) studio._focusSelected();
+      const preset = dataset?.cases?.[match[1]];
+      if (preset?.anchors.length && studio.sceneData && studio.sceneToken === match[1] && !studio.resumed) {
+        const first = studio.sceneData.tracks.find(t => t.keyframe_count);
+        if (first) {
+          studio._selectTrack(first.track_id);
+          const rows = studio.sceneData.interpolation_qc[first.track_id] || [];
+          const index = (rows.find(row => row.priority) || rows[0])?.frame ?? first.keyframe_frames[0];
+          await studio.loadFrame(index);
+          studio._focusSelected();
+        }
+      }
+      if (!studio.resumed && match[1] === "sample-scene-0001" && new URLSearchParams(location.search).get("example") === "turn"
           && studio.sceneToken === match[1] && studio.sceneData?.interpolation_qc?.["car-turn-02"]) {
         const rows = studio.sceneData.interpolation_qc["car-turn-02"];
         studio._selectTrack("car-turn-02");
-        await studio.loadFrame((rows.find(row => row.priority) || rows[0]).frame);
+        await studio.loadFrame((rows.find(row => row.priority) || rows[0])?.frame ?? 9);
         studio._focusSelected();
       }
     } else {

@@ -1,6 +1,7 @@
 import { trackName } from "./state.js";
+import { trackColor } from "./viewer3d.js";
 import { Vector3 } from "../vendor/three/three.module.js";
-import { cameraModel, pose } from "./camera-projection.js";
+import { cameraModel, pose, projectBox } from "./camera-projection.js";
 
 function overlay(ctx, model, points, box, selected) {
   for (const xyz of points) {
@@ -11,45 +12,53 @@ function overlay(ctx, model, points, box, selected) {
     ctx.fillRect(x,y,3,3);
   }
   if (!box) return;
-  const [w,l,h] = box.size_wlh;
-  const matrix = pose(box.center_lidar_xyz, box.rotation_lidar_wxyz);
-  const corners = Array.from({length:8}, (_,i) => {
-    const p = new Vector3(i&1 ? l/2 : -l/2, i&2 ? w/2 : -w/2, i&4 ? h/2 : -h/2);
-    return model.toCamera(p.applyMatrix4(matrix).toArray());
-  });
-  ctx.strokeStyle = selected ? "#52ff99" : "#74dfff";
-  ctx.lineWidth = selected ? 6 : 3;
-  ctx.setLineDash(box.source === "preview" ? [12,8] : []);
+  const canvas = ctx.canvas;
+  const lines = projectBox(model,box,canvas.width,canvas.height);
+  if (!lines.length) return;
+  const preview = box.source === "preview";
+  const color = selected ? "#ffd684" : "#"+trackColor(box.track_id).toString(16).padStart(6,"0");
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = selected ? 5 : 3;
+  ctx.setLineDash(preview ? [12,8] : []);
   ctx.beginPath();
-  for (let i=0; i<8; i++) {
-    for (const bit of [1,2,4]) {
-      if (i & bit) continue;
-      const a = corners[i].clone(), b = corners[i|bit].clone();
-      if (Math.max(a.z,b.z) < 0.1) continue;
-      for (const [p,q] of [[a,b],[b,a]]) {
-        if (p.z < 0.1) p.lerp(q,(0.1-p.z)/(q.z-p.z));
-      }
-      ctx.moveTo(...model.pixel(a));
-      ctx.lineTo(...model.pixel(b));
-    }
+  for (const [a,b] of lines) {
+    ctx.moveTo(...a);
+    ctx.lineTo(...b);
   }
   ctx.stroke();
-  const center = model.toCamera(box.center_lidar_xyz);
-  if (center.z > 0.1) {
-    const [x,y] = model.pixel(center);
-    if (x<0 || x>=ctx.canvas.width || y<0 || y>=ctx.canvas.height) return;
-    const visible = corners.filter(p=>p.z>0.1).map(model.pixel);
-    const xs = visible.map(p=>p[0]), ys = visible.map(p=>p[1]);
-    const canvas = ctx.canvas;
-    canvas.hits ??= [];
-    canvas.hits.push({id:box.track_id, left:Math.min(...xs), right:Math.max(...xs),
-      top:Math.min(...ys), bottom:Math.max(...ys)});
-    if (selected) {
-      ctx.fillStyle = "#52ff99";
-      ctx.font = "bold 25px sans-serif";
-      ctx.fillText(trackName(box),Math.min(...xs),Math.max(28,Math.min(...ys)-6));
-    }
-  }
+  const xs = lines.flat().map(p=>p[0]), ys = lines.flat().map(p=>p[1]);
+  const left = Math.min(...xs), top = Math.min(...ys);
+  canvas.hits.push({id:box.track_id, source:box.source, left, top, right:Math.max(...xs),
+                    bottom:Math.max(...ys), segments:lines});
+  const state = {preview:"Xem trước",keyframe:"Mốc",interpolated:"Nội suy",
+    propagated:"Ngoại suy",prelabel:"Gợi ý"}[box.source];
+  const expanded = canvas.closest("#camera-strip")?.classList.contains("zoom");
+  const name = trackName(box);
+  const exact = expanded && selected && !box.isNew && !name.includes(box.track_id);
+  const text = name + (exact ? " · " + box.track_id : "") + " · " + (state || box.source);
+  // Prioritise geometry at thumbnail scale, keep full identity on zoom.
+  if (!selected) {ctx.restore();return;}
+  ctx.font = (selected ? "bold 25px" : "21px") + " sans-serif";
+  const length = Math.min(ctx.measureText(text).width+18, canvas.width);
+  const x = Math.min(canvas.width-length,left), y = Math.max(0, top-37);
+  ctx.fillStyle = "#071823df";
+  ctx.fillRect(x,y,length,34);
+  ctx.fillStyle = color;
+  ctx.fillText(text,x+8,y+25,length-14);
+  ctx.restore();
+}
+
+// object-fit:contain may leave letterboxing inside the CSS box. Undo that
+// before hit-testing, including after a pan or CSS zoom.
+function pick(canvas, event) {
+  const rect = canvas.getBoundingClientRect();
+  const scale = Math.min(rect.width/canvas.width,rect.height/canvas.height);
+  const x = (event.clientX-rect.left-rect.width/2)/scale + canvas.width/2;
+  const y = (event.clientY-rect.top-rect.height/2)/scale + canvas.height/2;
+  const hits = (canvas.hits || []).filter(b => x>=b.left && x<=b.right && y>=b.top && y<=b.bottom);
+  const area = b => (b.right-b.left)*(b.bottom-b.top);
+  return hits.sort((a,b)=>area(a)-area(b))[0];
 }
 
 const channels = ["FRONT_LEFT","FRONT","FRONT_RIGHT","BACK_LEFT","BACK","BACK_RIGHT"];
@@ -110,19 +119,30 @@ export function renderCamera(studio, box) {
       tile.append(canvas, caption);
       grid.append(tile);
       caption.textContent = labels[index];
-      if (!frame.camera_channels.includes(ch)) {
+      if (!frame.camera_channels.includes(ch) || (frame.local && !frame.images?.[ch])) {
         caption.textContent += " · Thiếu ảnh";
         continue;
       }
       tile.cameraModel = cameraModel(frame, ch);
       const timestamp = frame.camera_models?.[ch]?.timestamp_us;
       if (!tile.cameraModel) caption.textContent += " · Thiếu hiệu chuẩn";
-      if (timestamp) caption.textContent += " · Δ " + Math.round((timestamp-frame.timestamp_us)/1000)+" ms";
+      if (frame.simulated) caption.textContent += " · Mô phỏng";
+      else if (timestamp) caption.textContent += " · Δ " + Math.round((timestamp-frame.timestamp_us)/1000)+" ms";
       const image = new Image();
       tile.cameraImage = image;
-      image.onerror = () => { caption.textContent += " · Lỗi tải ảnh"; };
+      const url = frame.local ? URL.createObjectURL(frame.images[ch]) : null;
+      image.onerror = () => {
+        if (url) URL.revokeObjectURL(url);
+        caption.textContent += " · Lỗi tải ảnh";
+      };
       image.onload = () => {
-        if (!tile.isConnected || !studio.frameData) return;
+        if (url) URL.revokeObjectURL(url);
+        if (!tile.isConnected || studio.frameData?.frame !== frame) return;
+        const meta = frame.camera_models?.[ch];
+        if (tile.cameraModel && (image.naturalWidth !== meta.width || image.naturalHeight !== meta.height)) {
+          tile.cameraModel = null;
+          caption.textContent += " · Sai kích thước ảnh";
+        }
         canvas.width = image.width;
         canvas.height = image.height;
         renderCamera(studio, studio._selectedFrameBox());
@@ -131,18 +151,19 @@ export function renderCamera(studio, box) {
         enablePan(canvas);
         canvas.onclick = event => {
           if (canvas.moved) return;
-          const rect = canvas.getBoundingClientRect();
-          const x = (event.clientX-rect.left)*canvas.width/rect.width;
-          const y = (event.clientY-rect.top)*canvas.height/rect.height;
-          const hit = canvas.hits?.find(b => x>=b.left && x<=b.right && y>=b.top && y<=b.bottom);
+          const hit = pick(canvas, event);
           if (hit && studio._selectTrack(hit.id) && event.detail === 2) studio._focusSelected();
         };
       } else {
         tile.tabIndex = 0;
         tile.setAttribute("role", "button");
         tile.setAttribute("aria-label", `Phóng to camera ${labels[index].toLowerCase()}`);
-        tile.onclick = () => {
+        tile.onclick = event => {
+          const hit = event.detail ? pick(canvas,event) : null;
+          if (hit && !studio._selectTrack(hit.id)) return;
           studio.largeCamera = ch;
+          studio.trial.event("camera_zoom",{channel:ch});
+          studio.trial.camera();
           renderCamera(studio,studio._selectedFrameBox());
         };
         tile.onkeydown = event => {
@@ -153,7 +174,8 @@ export function renderCamera(studio, box) {
           }
         };
       }
-      image.src = "/api/scenes/"+encodeURIComponent(studio.sceneToken)+"/frames/"+frame.frame_index+"/camera/"+ch;
+      image.src = frame.simulated ? frame.camera_models[ch].image_url :
+        (url || "/api/scenes/"+encodeURIComponent(studio.sceneToken)+"/frames/"+frame.frame_index+"/camera/"+ch);
     }
   }
   const showPoints = document.getElementById("rgb-points").checked;
@@ -165,6 +187,10 @@ export function renderCamera(studio, box) {
     const ctx = canvas.getContext("2d");
     ctx.drawImage(image,0,0);
     canvas.hits = [];
+    canvas.onmousemove = event => {
+      const item=pick(canvas,event);
+      canvas.title=item ? item.id+" · "+item.source : "";
+    };
     const model = tile.cameraModel;
     if (!model) continue;
     if (showPoints) overlay(ctx,model,points_xyz,null);
@@ -185,6 +211,7 @@ export function renderSections(studio, box) {
     const canvas = pane.querySelector("canvas");
     canvas.hidden = !box;
     if (!box) {
+      canvas.track = null;
       canvas.redraw = null;
       canvas.onpointerdown = null;
     }
@@ -203,10 +230,14 @@ export function renderSections(studio, box) {
     const p = new Vector3(...xyz).applyMatrix4(local).toArray();
     if (p.every((v,i)=>Math.abs(v)<size[i]/2+0.8)) points.push(p);
   }
-  const inside = points.filter(p=>p.every((v,i)=>Math.abs(v)<=size[i]/2));
-  studio.supportCount = inside.length;
-  document.getElementById("support").textContent = inside.length
-    ? inside.length+" điểm trong hộp" : "0 điểm · Cần kiểm tra";
+  const inside = points.filter(p=>p.every((v,i)=>Math.abs(v)<=size[i]/2+1e-5));
+  // Persisted boxes use the full-sweep result even when the display is
+  // decimated. Unsaved edits and previews are measured on the current cloud.
+  const saved = !studio.draftBox && studio.sceneData?.point_support?.[box.track_id]?.find(
+    r=>r.frame===studio.frameIndex && r.source===box.source);
+  studio.supportCount = saved ? saved.points : studio.frameData.sensor_available ? inside.length : null;
+  document.getElementById("support").textContent = studio.supportCount == null ? "Thiếu LiDAR" : studio.supportCount
+    ? studio.supportCount+" điểm trong hộp" : "0 điểm · Cần kiểm tra";
   for (const [id,,u,v] of views) {
     const c = document.getElementById(id).querySelector("canvas");
     const front = id === "pane-front";
@@ -238,12 +269,12 @@ export function renderSections(studio, box) {
       function paint(delta, dims) {
         ctx.clearRect(-width/2,-height/2,width,height);
         for (const p of points) {
-          ctx.fillStyle = p.every((n,i)=>Math.abs(n-delta[i])<=dims[i]/2) ? "#ffca63" : "#839bb3";
+          ctx.fillStyle = p.every((n,i)=>Math.abs(n-delta[i])<=dims[i]/2+1e-5) ? "#ffca63" : "#839bb3";
           ctx.fillRect(horizontal*p[u]*scale-1,-p[v]*scale-1,2,2);
         }
         const x = horizontal*delta[u]*scale, y = -delta[v]*scale;
         const w = dims[u]*scale, h = dims[v]*scale;
-        ctx.strokeStyle = "#55e3ef";
+        ctx.strokeStyle = "#ffd684";
         ctx.lineWidth = 1.5;
         ctx.strokeRect(x-w/2,y-h/2,w,h);
         ctx.fillStyle = "#defaff";

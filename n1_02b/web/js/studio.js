@@ -1,3 +1,7 @@
+import { practiceSteps } from "./practice.js";
+import { Trial } from "./benchmark.js";
+import { renderCoverage, renderLifetime, renderNotifications } from "./review.js";
+import { sourceNamespace, localSaveStatus, localMode } from "./local-session.js";
 import {renderSupport} from "./support.js";
 import {renderCamera, renderSections} from "./projections.js";
 /* 3D Labeling Studio, Risk-Ranked Segment Review & QA/QC controller (#/scenes/<token>). */
@@ -8,7 +12,6 @@ import {
   clearChildren,
   el,
   formatCategoryShort,
-  formatDuration,
   formatElapsed,
   formatStatus,
   getClassColor,
@@ -16,7 +19,7 @@ import {
   trackName,
   getClassDefaultSize,
 } from "./state.js";
-import { Lidar3DViewer } from "./viewer3d.js";
+import { Lidar3DViewer, trackColor } from "./viewer3d.js";
 
 const EDITABLE_STATUSES = new Set(["todo", "pre_labeled", "in_labeling", "rework"]);
 const CUSTOM_OPTION_VALUE = "__custom__";
@@ -45,6 +48,7 @@ export class StudioController {
     this.classFilter = "all";
     this.tool = "select";
     this.leftTab = "tracks";
+    this.hiddenPreviews = new Set();
     this.playTimer = null;
     this.frameAbort = null;
     this.pendingPin = null;
@@ -55,6 +59,7 @@ export class StudioController {
 
     this.viewer3d = null;
     this.lidarMode = "overview";
+    this.trial = new Trial(this);
     this._bindEvents();
   }
 
@@ -90,6 +95,7 @@ export class StudioController {
     }
     document.getElementById("zoom-out").onclick = () => {
       this.largeCamera = null;
+      this.trial.camera();
       renderCamera(this, this._selectedFrameBox());
     };
     document.getElementById("btn-reset-cam")?.addEventListener("click", () => this._resetCameras());
@@ -153,7 +159,7 @@ export class StudioController {
     addEventListener("egoflow-keyframe", (event) => this._jumpKeyframe(event.detail));
     document.getElementById("view-studio").addEventListener("egoflow-jump", (event) => this.loadFrame(event.detail));
     addEventListener("beforeunload", (event) => {
-      if (this.draftDirty || this.savingBox) {
+      if (this.draftDirty || this.savingBox || this.trial.running) {
         event.preventDefault();
         event.returnValue = true;
       }
@@ -213,7 +219,7 @@ export class StudioController {
       }
     });
     document.getElementById("btn-op-delete-track")?.addEventListener("click", () => {
-      if (this.selectedTrackId) {
+      if (this.selectedTrackId && window.confirm("Xóa toàn bộ mốc và nhãn của " + this.selectedTrackId + "?")) {
         this._runTrackOp({ op: "delete_track", track_id: this.selectedTrackId });
       }
     });
@@ -341,6 +347,7 @@ export class StudioController {
 
     document.getElementById("btn-export-download")?.addEventListener("click", () => {
       if (!this.lastExport || !this.sceneData) return;
+      this.trial.event("export", {format:this.exportFmt,sha256:this.lastExport.sha256});
       const blob = new Blob([JSON.stringify(this.lastExport.payload, null, 2)], {
         type: "application/json",
       });
@@ -418,6 +425,8 @@ export class StudioController {
         this.setTool("select");
       } else if (key === "n") {
         this.setTool("draw");
+      } else if (key === "c" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        this.setTool("center");
       } else if (key === "i") {
         this.setTool("pin");
       } else if (key === "w") {
@@ -454,6 +463,7 @@ export class StudioController {
   }
 
   async enter(sceneToken) {
+    this.trial.bind(sceneToken);
     if (this.sceneToken !== sceneToken) {
       this.stopPlay();
       this.frameAbort?.abort();
@@ -466,8 +476,13 @@ export class StudioController {
     this.largeCamera = null;
     this._clearDraft();
     this.sceneToken = sceneToken;
-    this.frameIndex = 0;
-    this.selectedTrackId = null;
+    this.hiddenPreviews.clear();
+    this._switchLeftTab("tracks");
+    const position = JSON.parse(sessionStorage.getItem(sourceNamespace() + ":position") || "null");
+    this.resumed = position?.token === sceneToken && Number.isInteger(position.frame);
+    this.frameIndex = this.resumed ? position.frame : 0;
+    this.selectedTrackId = this.resumed ? position.track : null;
+    document.getElementById("track-filter-input").value = "";
     this.classFilter = "all";
     this._populateClassSelect();
     this.initViewer();
@@ -478,6 +493,7 @@ export class StudioController {
   }
 
   leave() {
+    this.trial.stop("scene_changed");
     this.stopPlay();
     this.frameAbort?.abort();
     this.sceneToken = null;
@@ -700,8 +716,11 @@ export class StudioController {
   }
 
   setTool(tool) {
+    const center = tool === "center";
+    const selected = this._selectedFrameBox();
     if (tool !== "select") {
-      if (!this.allowNavigation()) return;
+      if (center && (!selected || !this._isEditable() || this.savingBox)) return;
+      if (!center && !this.allowNavigation()) return;
       if (tool === "draw" && ["todo","pre_labeled"].includes(this.sceneData?.scene.status)) {
         showToast("Bấm Nhận cảnh trước khi vẽ.", "error");
         return;
@@ -712,18 +731,37 @@ export class StudioController {
       document.querySelector('[data-lidar-mode="annotation"]').click();
     }
     const category = document.getElementById("draw-class");
-    this.viewer3d?.setTool(tool, () => getClassDefaultSize(category.value),
+    if (center) {
+      document.getElementById("lidar-preset").value="top";
+      this.viewer3d?.placementView(selected);
+    }
+    this.viewer3d?.setTool(center ? "pin" : tool, () => getClassDefaultSize(category.value),
       geometry => this._createDrawnBox(geometry, category.value),
-      (x,y) => { this.setTool("select"); this._openIssueModalWithPin(x,y); });
-    document.getElementById("draw-hint").hidden = tool !== "draw";
+      (x,y) => {
+        this.setTool("select");
+        if (!center) return this._openIssueModalWithPin(x,y);
+        if (this._selectedFrameBox() !== selected) return;
+        this.trial.event("move_center");
+        this._editDraftGeometry({...selected,center_lidar_xyz:[x,y,selected.center_lidar_xyz[2]]});
+        this._focusSelected();
+      });
+    const hint=document.getElementById("draw-hint");
+    hint.hidden = tool !== "draw" && !center;
+    hint.textContent = center ? "Nhấp tâm mới trên LiDAR · Esc hủy" : "Kéo từ đuôi đến đầu trên LiDAR · Esc hủy";
     this.tool = tool;
     document.querySelectorAll("[data-tool]").forEach((b) => {
       b.classList.toggle("is-active", b.dataset.tool === tool);
     });
   }
 
+  _rememberPosition() {
+    if (!this.sceneToken || !this.frameData || this.draftBox?.isNew) return;
+    sessionStorage.setItem(sourceNamespace() + ":position", JSON.stringify(
+      {token:this.sceneToken, frame:this.frameIndex, track:this.selectedTrackId}));
+  }
+
   _frameBoxes() {
-    const boxes = [...(this.frameData?.boxes || []), ...(this.frameData?.previews || [])];
+    const boxes = [...(this.frameData?.boxes || []), ...(this.frameData?.previews || []).filter(b=>!this.hiddenPreviews.has(b.track_id))];
     if (this.draftBox?.isNew) return [...boxes, this.draftBox];
     return this.draftBox ? boxes.map(box => box.track_id === this.draftBox.track_id ? this.draftBox : box) : boxes;
   }
@@ -797,7 +835,10 @@ export class StudioController {
       ]);
       if (sceneToken !== this.sceneToken) return;
       this.sceneData = scData;
-      scData.tracks.forEach(trackName);
+      this.trial.snapshotWarnings();
+      if (this.selectedTrackId && !scData.tracks.some(t=>t.track_id===this.selectedTrackId)) {
+        this.selectedTrackId = null;
+      }
       this.qcData = qcRes;
       this.segmentsData = segRes;
       if (this.frameIndex >= scData.scene.frame_count) {
@@ -813,13 +854,18 @@ export class StudioController {
 
   async loadFrame(idx, fromSave = false) {
     if (!this.sceneToken || !this.sceneData || (!fromSave && !this.allowNavigation())) return;
+    if (this.tool==="center") this.setTool("select");
+    if (idx !== this.frameIndex) this.hiddenPreviews.clear();
     this.frameIndex = Math.max(0, Math.min(this.sceneData.scene.frame_count - 1, idx));
     const clamped = this.frameIndex;
     const sceneToken = this.sceneToken;
     this.frameAbort?.abort();
     this.frameAbort = new AbortController();
     const request = this.frameAbort;
+    const started = performance.now();
+    const timed = this.trial.running;
     this.frameData = null;
+    this.trial.camera();
     this.viewer3d?.setFrameData({});
     document.getElementById("rgb-grid").replaceChildren();
     renderSections(this, null);
@@ -842,8 +888,12 @@ export class StudioController {
       this._renderTimeline();
       this._renderInspector();
       this._renderPrelabelButtons();
+      this._rememberPosition();
+      renderNotifications(this);
+      if (timed) this.trial.ready(request, started);
     } catch (err) {
       if (err.name === "AbortError" || request !== this.frameAbort) return;
+      this.trial.event("frame_failed");
       loading.firstElementChild.textContent = `Không tải được F${clamped}.`;
       document.getElementById("btn-retry-frame").hidden = false;
       this._handleApiError(err);
@@ -866,19 +916,24 @@ export class StudioController {
       this.stopPlay();
       return;
     }
+    if (!this.allowNavigation()) return;
     const btn = document.getElementById("btn-play-toggle");
     if (btn) btn.textContent = "Dừng";
-    if (!this.allowNavigation()) return;
-    this.playTimer = window.setInterval(() => {
-      if (!this.sceneData) return;
+    const tick = async () => {
+      const timer = this.playTimer;
+      if (!timer || !this.sceneData) return;
       const next = (this.frameIndex + 1) % this.sceneData.scene.frame_count;
-      this.loadFrame(next);
-    }, 320);
+      await this.loadFrame(next);
+      if (this.playTimer !== timer) return;
+      if (!this.frameData) return this.stopPlay();
+      this.playTimer = window.setTimeout(tick, 320);
+    };
+    this.playTimer = window.setTimeout(tick, 320);
   }
 
   stopPlay() {
     if (this.playTimer) {
-      window.clearInterval(this.playTimer);
+      window.clearTimeout(this.playTimer);
       this.playTimer = null;
     }
     const btn = document.getElementById("btn-play-toggle");
@@ -919,18 +974,24 @@ export class StudioController {
 
   _selectTrack(trackId) {
     if (trackId === this.selectedTrackId) return true;
+    if (this.tool==="center") this.setTool("select");
     if (!this.allowNavigation()) return false;
     this.selectedTrackId = trackId;
     this._applyFrameDisplayFilters();
     this._renderTrackList();
     this._renderTimeline();
     this._renderInspector();
+    this._rememberPosition();
+    renderNotifications(this);
     return true;
   }
 
   _renderSceneChrome() {
     const sc = this.sceneData.scene;
     document.getElementById("studio-scene-name").textContent = sc.name;
+    document.getElementById("studio-scene-name").title = sc.name;
+    document.getElementById("sample-badge").textContent = localMode ?
+      (sc.scene_token.startsWith("research-") ? "nuScenes · Mốc mẫu" : "nuScenes") : "Mô phỏng";
     const stCell = document.getElementById("studio-status-cell");
     stCell.textContent = formatStatus(sc.status);
     stCell.dataset.status = sc.status;
@@ -992,8 +1053,8 @@ export class StudioController {
       wrap.appendChild(
         el(
           "button",
-          { type: "button", class: "btn btn-sm btn-primary", onclick: () => { if (confirm("Đã kiểm tra các hộp và đoạn dự đoán? Gửi cảnh cho người duyệt sẽ khóa chỉnh sửa đến khi có yêu cầu sửa.")) this._executeWorkflow("submit_qa"); } },
-          "Gửi kiểm tra",
+          { type: "button", class: "btn btn-sm btn-primary", onclick: () => this._openExportDialog() },
+          "Kiểm tra và xuất",
         ),
       );
     } else if (sc.status === "rework") {
@@ -1077,7 +1138,6 @@ export class StudioController {
     }
 
     for (const tr of tracks) {
-      const cat = tr.nuscenes_category || tr.class_name;
       const badges = [];
       if (tr.needs_categorization) badges.push(el("span", { class: "badge badge-needs-class" }, "Chưa phân lớp"));
       if (tr.granularity === "detector_coarse") badges.push(el("span", { class: "badge badge-coarse" }, "Lớp sơ bộ"));
@@ -1109,7 +1169,8 @@ export class StudioController {
             }
           },
         },
-        el("span", { class: "track-dot", style: `background:${getClassColor(cat)}` }),
+        el("span", {class:"track-dot",style:"background:"+(tr.track_id===this.selectedTrackId ?
+          "#ffd684" : "#"+trackColor(tr.track_id).toString(16).padStart(6,"0"))}),
         el(
           "div",
           { class: "track-main" },
@@ -1125,8 +1186,15 @@ export class StudioController {
           ? el("span", { class: "sev-blocker tabular" }, `!${tr.open_issues}`)
           : null,
       );
+      const preview = this.frameData?.previews?.find(b=>b.track_id===tr.track_id);
+      if (preview && !this.hiddenPreviews.has(tr.track_id)) {
+        item.dataset.preview="true";
+        item.querySelector(".track-main").append(el("small",{class:"track-preview"},"Preview từ F"+preview.source_anchors[0]));
+      }
       listEl.appendChild(item);
     }
+    const chosen=listEl.querySelector(".is-selected");
+    if (chosen && listEl.clientHeight) chosen.scrollIntoView({block:"nearest",inline:"nearest"});
   }
 
   _renderSegmentsPanel() {
@@ -1390,14 +1458,16 @@ export class StudioController {
     const issues = this.sceneData?.issues || [];
     const warnings = this.qcData?.warnings || [];
     const openIssues = issues.filter((i) => i.status === "open");
-    document.getElementById("qa-count").textContent = String(openIssues.length + warnings.length);
+    const pending = renderNotifications(this);
+    document.getElementById("qa-count").textContent = String(openIssues.length + pending);
+    document.getElementById("tab-qa").title = pending + " cảnh báo điểm · " + openIssues.length + " ghi chú · " + warnings.length + " nhận xét hình học";
     document.getElementById("qa-issues-count").textContent = `${openIssues.length} open`;
     document.getElementById("qc-warnings-count").textContent = String(warnings.length);
 
     const issueList = document.getElementById("qa-issue-list");
     clearChildren(issueList);
     if (issues.length === 0) {
-      issueList.appendChild(el("li", { class: "qa-item muted-text" }, "No QA issues logged."));
+      issueList.appendChild(el("li", { class: "qa-item muted-text" }, "Chưa có ghi chú kiểm tra."));
     } else {
       for (const iss of issues) {
         const btns = el(
@@ -1471,7 +1541,7 @@ export class StudioController {
     const warnList = document.getElementById("qc-warning-list");
     clearChildren(warnList);
     if (warnings.length === 0) {
-      warnList.appendChild(el("li", { class: "qa-item muted-text" }, "All label-free Auto-QC checks clear."));
+      warnList.appendChild(el("li", { class: "qa-item muted-text" }, "Chưa phát hiện bất thường hình học."));
     } else {
       for (const w of warnings) {
         warnList.appendChild(
@@ -1506,10 +1576,10 @@ export class StudioController {
     const m = this.sceneData.metrics;
     const rs = this.sceneData.review_summary || {};
     const rows = [
-      `Boxes: ${m.total_boxes} (${rs.confirmed || 0} anchor, ${rs.reviewed_accepted || 0} reviewed, ${rs.unreviewed_draft || 0} draft)`,
-      `Vật thể: ${m.track_count} · Needs class: ${rs.needs_categorization || 0} · Issues: ${m.open_issues}`,
-      `Duration: ${formatElapsed(this.sceneData.elapsed_s)} · Missing sensors: ${(this.sceneData.missing_sensor_frames || []).length}`,
-      `Active work: ${formatDuration(m.active_s)} (Labeler ${formatDuration(m.labeler_active_s)} / QA ${formatDuration(m.reviewer_active_s)})`,
+      `${m.total_boxes} hộp · ${rs.confirmed || 0} mốc · ${rs.reviewed_accepted || 0} đã duyệt · ${rs.unreviewed_draft || 0} nháp`,
+      `${m.track_count} vật thể · ${rs.needs_categorization || 0} chưa có lớp · ${m.open_issues} lỗi`,
+      `Độ dài cảnh ${formatElapsed(this.sceneData.elapsed_s)} · ${(this.sceneData.missing_sensor_frames || []).length} khung thiếu cảm biến`,
+      "Chọn Đo phiên để ghi thời gian thao tác thực tế.",
     ];
     for (const line of rows) {
       elNode.appendChild(el("div", {}, line));
@@ -1550,6 +1620,9 @@ export class StudioController {
     const suggestedFrames = new Set();
     const trackMetaPill = document.getElementById("timeline-track-meta");
     const selectedPreview = this._selectedFrameBox()?.source === "preview";
+    const notices = new Set((this.sceneData.point_warnings || [])
+      .filter(w => w.state !== "resolved" && (!this.selectedTrackId || this.selectedTrackId === w.track_id))
+      .map(w => w.frame));
 
     if (trackMetaPill) trackMetaPill.hidden = true;
     if (this.selectedTrackId) {
@@ -1600,7 +1673,7 @@ export class StudioController {
       if (pt?.review_state === "reviewed_accepted") mark("✓", "reviewed", "Đã duyệt");
       if (isAbsent) mark("×", "outside", "Vắng");
       if (isSuggested) mark("?", "review", "Có đề xuất kiểm tra");
-      if (fr.open_issues > 0) mark("!", "issue", "Có lỗi QC");
+      if (fr.open_issues > 0 || notices.has(fr.frame_index)) mark("!", "issue", "Có cảnh báo QC");
 
       const clsList = ["frame-cell"];
       if (fr.frame_index === this.frameIndex) clsList.push("is-active");
@@ -1614,7 +1687,8 @@ export class StudioController {
       if (this.selectedTrackId && !pt && !isPreview && !isAbsent) titleParts.push("Chưa gán nhãn");
       if (isAbsent) titleParts.push("Vắng");
       if (isSuggested) titleParts.push("Có đề xuất kiểm tra");
-      if (noSensor) titleParts.push("Missing LiDAR sensor file");
+      if (noSensor) titleParts.push("Thiếu LiDAR");
+      if (notices.has(fr.frame_index)) titleParts.push("Cảnh báo QC");
 
       const cell = el(
         "button",
@@ -1636,8 +1710,10 @@ export class StudioController {
     renderCamera(this, box);
     renderSections(this, box);
     let message = "Chọn một vật thể hoặc dùng Vẽ hộp để đặt mốc đầu tiên.";
-    if (box && !this.supportCount) {
-      message = "Chưa đủ dữ liệu LiDAR. Kiểm tra ảnh và khung lân cận trước khi đặt mốc.";
+    if (box && this.supportCount == null) {
+      message = "Thiếu khung LiDAR. Kiểm tra ảnh và khung lân cận trước khi đặt mốc.";
+    } else if (box && this.supportCount === 0) {
+      message = "Không có điểm trong hộp. Xem ảnh và mở rộng góc LiDAR để kiểm tra vị trí.";
     } else if (box?.source === "preview") {
       message = "Hộp tạm theo vị trí cũ. Tìm xe trên ảnh, kéo hộp cho khớp rồi đặt mốc.";
     } else if (box?.source === "keyframe") {
@@ -1649,6 +1725,7 @@ export class StudioController {
     else if (!this._isEditable()) message = "Cảnh đang ở chế độ xem. Kiểm tra từng vật thể trước khi duyệt.";
     const guide = document.getElementById("next-action");
     guide.textContent = this.draftDirty ? "Đang chỉnh thử. Bấm Đặt mốc để lưu hoặc Hoàn nguyên." : message;
+    if (practiceSteps(this,guide,box)) return;
     const target = this.frameIndex + 2;
     if (this.supportCount && !this.draftDirty && this._isEditable() && box?.source === "keyframe" && target < this.sceneData.scene.frame_count) {
       guide.append(" ", el("button", {
@@ -1659,6 +1736,7 @@ export class StudioController {
   }
 
   _renderInspector() {
+    renderLifetime(this);
     renderSupport(this);
     const emptyEl = document.getElementById("inspector-empty");
     const activeEl = document.getElementById("inspector-active");
@@ -1759,7 +1837,7 @@ export class StudioController {
       this.savingBox || !this.sceneData?.undo_available || !this._isEditable();
     const status = document.getElementById("workspace-save-state");
     status.textContent = this.savingBox ? "Đang lưu…" : this.draftDirty ? "Chỉnh thử · chưa lưu" :
-      this._selectedFrameBox()?.source === "preview" ? "Preview · chưa lưu" : "Đã đồng bộ";
+      this._selectedFrameBox()?.source === "preview" ? "Preview · chưa lưu" : localSaveStatus();
     status.dataset.dirty = String(this.draftDirty);
     document.getElementById("btn-cancel-draft").hidden = !this.draftDirty;
     document.getElementById("btn-confirm-keyframe").disabled = this.savingBox || !this._isEditable();
@@ -1790,6 +1868,7 @@ export class StudioController {
   }
 
   _readDraftFields() {
+    if (this.tool==="center") this.setTool("select");
     const box = this._selectedFrameBox();
     if (!box || !this._isEditable() || this.savingBox) return;
     this.stopPlay();
@@ -1823,6 +1902,11 @@ export class StudioController {
   async _confirmKeyframe() {
     const box = this._selectedFrameBox();
     if (!box || box.frame_index !== this.frameIndex || !this._isEditable() || this.savingBox) return;
+    if (this.tool==="center") {
+      showToast("Chọn tâm mới trên LiDAR hoặc nhấn Esc để hủy.","error");
+      return;
+    }
+    if (this.supportCount == null && !window.confirm("Khung thiếu LiDAR. Bạn đã kiểm tra vị trí bằng camera?")) return;
     if (this.supportCount === 0 && !window.confirm("Không có điểm LiDAR trong hộp. Đã đối chiếu ảnh và khung lân cận để xác nhận vị trí?")) return;
     if (box.source === "preview" || this.draftDirty) {
       const payload = this._inspectorBoxPayload(box);
@@ -1897,6 +1981,8 @@ export class StudioController {
     this._renderDraftStatus();
     try {
       const res = await api.upsertBox(this.sceneToken, { ...payload, auto_extrapolate: true });
+      this.trial.event("keyframe", {track:res.box.track_id, edited:!!payload.track_id && this.draftDirty,
+        previous_source:this._selectedFrameBox()?.source, revision:res.revision});
       this.selectedTrackId = res.box.track_id;
       this._clearDraft();
       await this.reloadAll();
@@ -1946,13 +2032,18 @@ export class StudioController {
         ...opPayload,
         base_revision: this.sceneData.scene.revision,
       });
+      this.trial.event(opPayload.op==="confirm_keyframe" ? "keyframe" : "track_operation",
+        {operation:opPayload.op, track:opPayload.track_id, revision:res.revision});
       if (opPayload.op === "discover_intermediate") {
         showToast(
           `Discovered ${res.discovered_boxes || 0} proposal(s) in ${(res.discovered_tracks || []).length} track(s).`,
           "ok",
         );
       } else {
-        showToast(`Applied ${opPayload.op} (${res.changed_frames?.length || 0} frame(s)).`, "ok");
+        const label = ({confirm_keyframe:"Đã lưu mốc",accept_segment:"Đã duyệt nháp",
+          mark_absence:"Đã lưu phạm vi",clear_absence:"Đã mở lại phạm vi",
+          reject_box:"Đã bỏ hộp nháp",delete_track:"Đã xóa vật thể"})[opPayload.op] || "Đã cập nhật";
+        showToast(label+" · "+opPayload.track_id, "ok");
       }
       await this.reloadAll();
     } catch (err) {
@@ -1967,7 +2058,8 @@ export class StudioController {
       this.savingBox = true;
       this._renderDraftStatus();
       const res = await api.undo(this.sceneToken, this.sceneData.scene.revision);
-      showToast(`Undid ${res.reverted_action}.`, "ok");
+      this.trial.event("undo", {revision:res.revision});
+      showToast("Đã hoàn tác thay đổi gần nhất.", "ok");
       await this.reloadAll();
     } catch (err) {
       this._handleApiError(err);
@@ -1978,8 +2070,17 @@ export class StudioController {
   }
 
   async _updateSettings(patch) {
-    if (!this.allowNavigation()) return;
     if (!this.sceneData) return;
+    if (!this.allowNavigation()) {
+      this._renderSceneChrome();
+      return;
+    }
+    const recompute = "auto_interpolate" in patch || "curve_mode" in patch;
+    if (recompute && this.sceneData.tracks.some(t => t.keyframe_count >= 2) &&
+        !confirm("Đổi thiết lập cho cả cảnh? Các mốc được giữ nguyên. Dự đoán sẽ được tạo lại hoặc thu hồi, các hộp thay đổi cần duyệt lại.")) {
+      this._renderSceneChrome();
+      return;
+    }
     try {
       await api.updateSceneSettings(this.sceneToken, {
         ...patch,
@@ -1987,6 +2088,7 @@ export class StudioController {
       });
       await this.reloadAll();
     } catch (err) {
+      this._renderSceneChrome();
       this._handleApiError(err);
     }
   }
@@ -2163,6 +2265,8 @@ export class StudioController {
   }
 
   async _openExportDialog() {
+    if (!this.allowNavigation()) return;
+    this.stopPlay();
     document.getElementById("dialog-export")?.showModal();
     await this._loadExportPreview();
   }
@@ -2170,7 +2274,18 @@ export class StudioController {
   async _loadExportPreview() {
     if (!this.sceneToken) return;
     try {
-      this.lastExport = await api.exportScene(this.sceneToken, this.exportFmt);
+      const stamp = this.exportRequest = Symbol();
+      this.lastExport = null;
+      document.getElementById("export-json-code").textContent = "Đang kiểm tra dữ liệu…";
+      document.getElementById("btn-export-download").disabled = true;
+      document.getElementById("btn-export-copy").disabled = true;
+      const result = await api.exportScene(this.sceneToken, this.exportFmt);
+      if (stamp !== this.exportRequest) return;
+      this.lastExport = result;
+      this.trial.event("preflight", {format:this.exportFmt,sha256:result.sha256,ready:result.payload.coverage.ready_for_qa});
+      renderCoverage(this,result.payload.coverage);
+      document.getElementById("btn-export-download").disabled = false;
+      document.getElementById("btn-export-copy").disabled = false;
       this._renderExportDialogPayload();
     } catch (err) {
       this._handleApiError(err);

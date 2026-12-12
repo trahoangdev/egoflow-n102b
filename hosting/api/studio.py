@@ -8,6 +8,7 @@ from n1_02b.config import load_config
 from n1_02b.server import StudioRequestHandler
 from n1_02b.service import ApiError, StudioService
 from n1_02b.store import StudioStore
+from n1_02b.simulation import attach_rig
 
 
 MAX_BYTES = 65536
@@ -24,6 +25,8 @@ class DemoRequest:
         return self.body
 
     def _send_json(self, status, payload):
+        if isinstance(payload,dict) and "points_xyz" in payload and "frame" in payload:
+            attach_rig(payload["frame"])
         self.result = payload
 
     def dispatch(self, studio, command):
@@ -35,7 +38,7 @@ class DemoRequest:
         if method == "GET":
             StudioRequestHandler._dispatch_api_get(self, studio, route, parsed.query)
         elif method == "POST" and route.startswith("/api/scenes/") and route.endswith(
-            ("/workflow", "/boxes", "/tracks/op", "/undo", "/issues", "/segments/batch-review")
+            ("/workflow", "/boxes", "/tracks/op", "/undo", "/issues", "/segments/batch-review", "/qc/review")
         ):
             StudioRequestHandler._dispatch_api_post(self, studio, route)
         elif method == "PATCH":

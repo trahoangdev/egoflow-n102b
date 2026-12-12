@@ -64,7 +64,7 @@ def _scene_actors(scene_idx: int, fidx: int) -> list[_ActorGT]:
             _ActorGT(
                 "car-lead-01",
                 "car",
-                (18.0 + 5.2 * t, -0.3, 0.86),
+                (29.0 + 5.2 * t, -0.3, 0.86),
                 get_class_spec("car").default_size_wlh,
                 0.0,
             )
@@ -108,7 +108,7 @@ def _scene_actors(scene_idx: int, fidx: int) -> list[_ActorGT]:
             _ActorGT(
                 "truck-01",
                 "truck",
-                (62.0 - 4.5 * t, 4.2, 1.48),
+                (72.0 - 4.5 * t, 4.2, 1.48),
                 get_class_spec("truck").default_size_wlh,
                 math.pi,
             )
@@ -118,7 +118,7 @@ def _scene_actors(scene_idx: int, fidx: int) -> list[_ActorGT]:
             _ActorGT(
                 "ped-cross-01",
                 "pedestrian",
-                (23.5, -6.5 + 1.35 * t, 0.88),
+                (34.0, -4.5 + 1.45 * t, 0.88),
                 get_class_spec("pedestrian").default_size_wlh,
                 0.5 * math.pi,
             )
@@ -195,10 +195,10 @@ def _scene_actors(scene_idx: int, fidx: int) -> list[_ActorGT]:
     # Scene 2: sample-parking-lot (12 frames, ego turns 90 deg past static cars/barriers)
     return [
         _ActorGT("car-slot-01", "car", (8.0, 5.5, 0.86), (1.90, 4.55, 1.70), 0.5 * math.pi),
-        _ActorGT("car-slot-02", "car", (12.2, 5.5, 0.86), (1.90, 4.55, 1.70), 0.5 * math.pi),
+        _ActorGT("car-slot-02", "car", (3.8, 5.5, 0.86), (1.90, 4.55, 1.70), 0.5 * math.pi),
         _ActorGT("car-slot-03", "car", (19.5, 12.0, 0.86), (1.92, 4.60, 1.72), 0.0),
         _ActorGT("barrier-01", "barrier", (18.2, 4.5, 0.50), get_class_spec("barrier").default_size_wlh, 0.4),
-        _ActorGT("ped-lot-01", "pedestrian", (6.5 + 0.9 * t, 9.0, 0.88), get_class_spec("pedestrian").default_size_wlh, 0.0),
+        _ActorGT("ped-lot-01", "pedestrian", (5.4 + 0.7 * t, 11.0, 0.88), get_class_spec("pedestrian").default_size_wlh, 0.0),
     ]
 
 
