@@ -1,0 +1,31 @@
+{
+  "windows": 84,
+  "tracks": 59,
+  "scenes": 5,
+  "scored": 82,
+  "medians": [
+    20.56176406053674,
+    1.755917645439046
+  ],
+  "outcomes": [
+    79,
+    2,
+    1
+  ],
+  "large": 35,
+  "extraAnchor": 1,
+  "examples": [
+    {
+      "window": "W018",
+      "baseline": 24.851431870216217,
+      "f2": 16.795609187792614
+    },
+    {
+      "window": "W061",
+      "baseline": 36.9238158916437,
+      "f2": 0.44580260418373086
+    }
+  ],
+  "source": "paired-per-window.tsv",
+  "sha256": "5847ff3f0f7522713d06bf0ce67d93075078614eb5bc4db8f1befea4de560d8a"
+}

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d1117'/%3E%3Crect x='3' y='3' width='26' height='26' rx='5' fill='none' stroke='%2322d3ee' stroke-width='1.8'/%3E%3Crect x='10' y='10' width='12' height='12' rx='2' transform='rotate(45 16 16)' fill='%2322d3ee'/%3E%3C/svg%3E">
+  <title>EgoFlow · N1-02B | VF 9</title>
+  <script>if (location.hash.startsWith("#/")) location.replace("/studio.html" + location.search + location.hash);</script>
+  <link rel="stylesheet" href="/home/home.css">
+  <link rel="stylesheet" href="/home/vf9_hero.css">
+  <link rel="stylesheet" href="/home/vf9_editorial_v4.css">
+  <link rel="stylesheet" href="/home/light.css">
+  <link rel="stylesheet" href="/home/story.css">
+  <link rel="stylesheet" href="/home/keyframes.css">
+  <link rel="stylesheet" href="/home/rgb.css">
+  <script type="module" src="/home/js/rgb.js"></script>
+  <script type="module" src="/home/js/keyframes.js"></script>
+  <script type="module" src="/home/js/pose.js"></script>
+  <script type="module" src="/home/js/entry.js"></script>
+</head>
+<body data-route="home" data-hero-variant="v4" data-static-hero="true">
+  <a href="#home-main" class="skip-link visually-hidden">Đến nội dung chính</a>
+  <section id="project-home" class="project-home vf9-experience" lang="vi" data-hero-variant="v4" aria-labelledby="home-hero-title">
+    <header id="home-topbar" class="home-topbar">
+      <div class="home-topbar-inner">
+        <a id="nav-home" class="home-brand" href="/" aria-current="page">
+          <span class="brand-mark" aria-hidden="true"><span class="brand-dot"></span></span>
+          <span>EgoFlow · G05</span>
+        </a>
+        <nav class="home-nav" aria-label="Điều hướng chính">
+          <a class="home-nav-link" href="#rgb">6 camera</a>
+          <a class="home-nav-link" href="#chapter-evidence">Kết quả</a>
+          <a class="home-nav-link" href="#keyframes">Nội suy</a>
+          <a class="home-nav-link" id="btn-home-workspace" href="/studio.html#/">Mở Studio ↗</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="home-main" class="home-container vf9-home-main" tabindex="-1">
+      <div id="vf9-scroll-track" class="vf9-scroll-track">
+        <div id="vf9-sticky-stage" class="vf9-sticky-stage" data-active-beat="0" data-scrolled-past-hero="false">
+          <div id="vf9-twilight-backdrop" class="vf9-twilight-backdrop" aria-hidden="true">
+            <div class="vf9-sky-plane"></div>
+            <div class="vf9-horizon-plane"></div>
+            <div class="vf9-distant-ground"></div>
+          </div>
+
+          <div id="vf9-blossom-accent" class="vf9-blossom-accent" aria-hidden="true"></div>
+
+          <div id="vf9-poster-layer" class="vf9-poster-layer">
+            <img
+              id="vf9-poster-img" src="/home/assets/vf9/vf9_poster_v4.png"
+              class="vf9-poster-img"
+              alt="Minh họa nghiên cứu xe SUV kiểu dáng VF 9 gắn cụm cảm biến trên nóc trên tuyến phố đô thị ban ngày"
+              fetchpriority="high"
+              decoding="async"
+            >
+
+          </div>
+
+          <div id="hero-3d-stage" class="hero-3d-stage vf9-webgl-stage" role="region" aria-label="Sân khấu 3D minh họa xe SUV kiểu dáng VF 9 trên phố đô thị và quét LiDAR">
+            <div id="hero-3d-fallback" class="hero-3d-fallback vf9-fallback" hidden>
+              <p><strong>Chế độ minh họa tĩnh (WebGL không khả dụng):</strong> 5 phân cảnh nghiên cứu — <code>01 Phố nắng &amp; VF 9</code> → <code>02 Quét LiDAR &amp; 6 Cam</code> → <code>03 Mưa ướt &amp; Ca khó</code> → <code>04 Hệ tọa độ BEV</code> → <code>05 Câu chuyện dự án</code>.</p>
+              <svg viewBox="0 0 640 88" role="img" aria-label="Sơ đồ tóm tắt quỹ đạo hộp xe Global F0, F2, F4" style="display:block;inline-size:100%;block-size:auto;margin-top:0.45rem;">
+                <rect x="4" y="4" width="632" height="80" rx="8" fill="#131924" stroke="rgba(148, 163, 184, 0.28)"/>
+                <path d="M 132 50 Q 205 32 278 32 M 362 32 Q 435 32 508 40" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="5 4"/>
+                <rect x="48" y="34" width="84" height="32" rx="5" fill="rgba(45, 212, 191, 0.16)" stroke="#2dd4bf" stroke-width="1.8"/>
+                <text x="90" y="54" text-anchor="middle" fill="#99f6e4" font-size="12" font-family="ui-monospace, monospace">F0 Global</text>
+                <rect x="278" y="16" width="84" height="32" rx="5" fill="rgba(245, 158, 11, 0.16)" stroke="#f59e0b" stroke-width="1.8"/>
+                <text x="320" y="36" text-anchor="middle" fill="#fde68a" font-size="12" font-family="ui-monospace, monospace">F1–F3</text>
+                <rect x="508" y="24" width="84" height="32" rx="5" fill="rgba(45, 212, 191, 0.16)" stroke="#2dd4bf" stroke-width="1.8"/>
+                <text x="550" y="44" text-anchor="middle" fill="#99f6e4" font-size="12" font-family="ui-monospace, monospace">F4 Cutoff</text>
+              </svg>
+            </div>
+          </div>
+
+          <div id="vf9-research-badge" class="vf9-research-badge">Cụm cảm biến minh họa</div>
+
+          <div id="vf9-beat-rail" class="vf9-beat-rail" role="navigation" aria-label="Các phân cảnh cuộn 3D">
+            <button type="button" class="vf9-beat-btn is-active" data-beat-index="0" aria-current="step">01 · Phố nắng &amp; VF 9</button>
+            <button type="button" class="vf9-beat-btn" data-beat-index="1">02 · Quét LiDAR &amp; 6 Cam</button>
+            <button type="button" class="vf9-beat-btn" data-beat-index="2">03 · Mưa ướt &amp; Ca khó</button>
+            <button type="button" class="vf9-beat-btn" data-beat-index="3">04 · Hệ tọa độ BEV</button>
+            <button type="button" class="vf9-beat-btn" data-beat-index="4">05 · Câu chuyện dự án</button>
+          </div>
+
+          <div id="vf9-stage-telemetry" class="vf9-stage-telemetry" aria-label="Điều khiển mốc khung hình BEV">
+            <button id="btn-hero-f0" type="button" class="hero-pill is-active" data-hero-frame="0" aria-pressed="true">F0</button>
+            <button id="btn-hero-f2" type="button" class="hero-pill" data-hero-frame="2" aria-pressed="false">F2</button>
+            <button id="btn-hero-f4" type="button" class="hero-pill" data-hero-frame="4" aria-pressed="false">F4</button>
+            <button id="btn-hero-toggle-play" type="button" class="hero-pill hero-play-btn">Phát chuyển động</button>
+            <span id="hero-stage-status" class="hero-stage-status" aria-live="polite">F0 · Sẵn sàng trong hệ Global</span>
+          </div>
+
+          <div class="vf9-beat-overlays">
+            <article class="vf9-beat-card vf9-beat-hero is-active" data-scroll-beat="0" data-active="true" aria-hidden="false">
+              <h1 id="home-hero-title" tabindex="-1">Gán nhãn cùng một xe qua nhiều khung hình LiDAR</h1>
+              <p class="vf9-hero-lead">Đặt hai mốc, xem hộp 3D dự đoán rồi kiểm tra vị trí xe ở khung tiếp theo.</p>
+              <p class="vf9-scroll-cue">Cuộn ↓</p>
+            </article>
+
+            <article class="vf9-beat-card" data-scroll-beat="1" data-active="false" aria-hidden="true">
+              <p class="vf9-beat-kicker">02 · Quét LiDAR &amp; 6 Cam</p>
+              <h2>Mốc đã rà soát sinh đề xuất nháp giữa các khung hình</h2>
+              <p>
+                LiDAR quét 360° đo khoảng cách 3D và tự động bị che khuất bởi thân xe thu thập, vỉa hè, mặt tiền phố; 6 camera cố định minh họa góc nhìn hiệu chuẩn <code>scene-0103 F0</code>.
+              </p>
+              <div class="vf9-sensor-layer-selector" role="group" aria-label="Chọn lớp cảm biến hiển thị">
+                <button type="button" class="vf9-layer-btn is-active" data-sensor-layer="both" aria-pressed="true">Cả hai</button>
+                <button type="button" class="vf9-layer-btn" data-sensor-layer="lidar" aria-pressed="false">Chỉ LiDAR</button>
+                <button type="button" class="vf9-layer-btn" data-sensor-layer="camera" aria-pressed="false">Chỉ Camera</button>
+              </div>
+              <div class="vf9-cam-selector" role="group" aria-label="Chọn góc phủ camera minh họa">
+                <button type="button" class="vf9-cam-btn is-active" data-cam-channel="CAM_FRONT" aria-pressed="true">CAM_FRONT</button>
+                <button type="button" class="vf9-cam-btn" data-cam-channel="CAM_FRONT_LEFT" aria-pressed="false">CAM_FRONT_LEFT</button>
+                <button type="button" class="vf9-cam-btn" data-cam-channel="CAM_FRONT_RIGHT" aria-pressed="false">CAM_FRONT_RIGHT</button>
+                <button type="button" class="vf9-cam-btn" data-cam-channel="CAM_BACK_LEFT" aria-pressed="false">CAM_BACK_LEFT</button>
+                <button type="button" class="vf9-cam-btn" data-cam-channel="CAM_BACK_RIGHT" aria-pressed="false">CAM_BACK_RIGHT</button>
+                <button type="button" class="vf9-cam-btn" data-cam-channel="CAM_BACK" aria-pressed="false">CAM_BACK</button>
+              </div>
+              <p id="vf9-cam-readout" class="vf9-cam-readout" aria-live="polite">CAM_FRONT · +0.6° · HFOV 65.1°</p>
+            </article>
+
+            <article class="vf9-beat-card" data-scroll-beat="2" data-active="false" aria-hidden="true">
+              <p class="vf9-beat-kicker">03 · Mưa ướt &amp; Ca khó</p>
+              <h2>Mô phỏng đường mưa ướt khi rà soát ca khó và tách lớp 3D</h2>
+              <p>
+                Mặt đường phản chiếu vũng nước minh họa trực quan bối cảnh ca khó (không phải tuyên bố độ bền thời tiết). LiDAR cung cấp hình học 3D để căn hộp, còn RGB chỉ bổ sung khi có ảnh hợp lệ.
+              </p>
+              <div class="vf9-legend-pills" aria-label="Thành phần minh họa 3D">
+                <span class="vf9-legend-pill is-cyan">Đo khoảng cách 3D (LiDAR)</span>
+                <span class="vf9-legend-pill">Đám mây điểm thưa</span>
+                <span class="vf9-legend-pill is-amber">Hộp đề xuất nháp</span>
+              </div>
+            </article>
+
+            <article class="vf9-beat-card" data-scroll-beat="3" data-active="false" aria-hidden="true">
+              <p class="vf9-beat-kicker">04 · Hệ tọa độ BEV</p>
+              <h2>Bù chuyển động xe thu thập trong hệ tọa độ Global</h2>
+              <p>
+                Tách riêng xe thu thập dữ liệu khỏi xe mục tiêu đang gán nhãn: hai mốc xác nhận (<code>F0</code>, <code>F4</code>) kẹp đoạn nội suy <code>F1–F3</code>, còn dự báo tiến chỉ dùng lịch sử đã duyệt tới mốc cắt <code>F4</code> hoặc giữ nguyên (<code>Hold</code>).
+              </p>
+              <div class="vf9-legend-pills" aria-label="Chú giải hộp 3D BEV">
+                <span class="vf9-legend-pill is-cyan">F0, F4 · Mốc xác nhận</span>
+                <span class="vf9-legend-pill is-amber">F1–F3 · Đề xuất nội suy</span>
+                <span class="vf9-legend-pill is-amber">F5–F6 · Dự báo tiến (sau F4)</span>
+              </div>
+            </article>
+
+            <article class="vf9-beat-card" data-scroll-beat="4" data-active="false" aria-hidden="true">
+              <p class="vf9-beat-kicker">05 · Câu chuyện dự án</p>
+              <h2>Tổng quan kỹ thuật và lối vào hệ thống N1-02B</h2>
+              <p>
+                Cuộn tiếp để xem sáu góc camera, tìm hiểu cách đặt mốc và đối chiếu kết quả trên nuScenes.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <section id="rgb" aria-labelledby="rgb-title">
+        <div class="rgb-inner">
+          <div class="rgb-head">
+            <div>
+              <span class="rgb-tag">NUSCENES MINI　/　SCENE-0916　/　41 KHUNG</span>
+              <h2 id="rgb-title">Một cảnh, sáu góc nhìn</h2>
+              <p>Chọn tệp <b>EgoFlow-G05-Dev-RGB-0916.zip</b> để xem ảnh đồng bộ trên máy. Ảnh không tải lên máy chủ.</p>
+            </div>
+            <div class="rgb-actions">
+              <button id="rgb-open" type="button">Chọn ZIP trên máy</button>
+              <input id="rgb-file" type="file" accept=".zip" hidden>
+              <a href="/studio.html#/">Thử Studio không cần ZIP ↗</a>
+            </div>
+          </div>
+          <p id="rgb-status" role="status"></p>
+          <div id="rgb-player" hidden>
+            <div id="rgb-grid"></div>
+            <div class="rgb-controls">
+              <button type="button" id="rgb-prev" aria-label="Khung trước">←</button>
+              <button type="button" id="rgb-play">Phát</button>
+              <button type="button" id="rgb-next" aria-label="Khung sau">→</button>
+              <input type="range" id="rgb-frame" min="0" max="40" value="0" aria-label="Khung hình">
+              <output for="rgb-frame" id="rgb-time"></output>
+            </div>
+            <small>Chọn một ảnh để phóng to. Chọn lại để xem cả sáu camera.</small>
+          </div>
+        </div>
+      </section>
+      <article class="story-chapters" aria-label="Nghiên cứu EgoFlow">
+        <section class="story-chapter" id="chapter-problem">
+          <div><p class="story-label">Bài toán</p><h2>Một xe, nhiều khung hình</h2>
+          <p>Vẽ lại hộp 3D ở từng khung làm lặp thao tác đặt tâm, xoay và chỉnh kích thước. Khi xe di chuyển hoặc bị che khuất, người gán nhãn còn phải kiểm tra mình đang theo đúng vật thể.</p></div>
+          <figure class="story-strip" aria-label="Cùng một xe ở năm khung hình liên tiếp">
+            <div><b>F0</b><i></i></div><div><b>F1</b><i></i></div><div><b>F2</b><i></i></div><div><b>F3</b><i></i></div><div><b>F4</b><i></i></div>
+            <figcaption>Mỗi khung có vị trí quan sát khác nhau.</figcaption>
+          </figure>
+        </section>
+        <section class="story-chapter" id="chapter-method">
+          <div><p class="story-label">Cách làm</p><h2>Giữ một ID qua các mốc</h2>
+          <p>Người gán nhãn đặt mốc F0 và F2. Studio dự đoán vị trí ở F4 cho cùng một track.</p></div>
+          <figure class="anchor-story"><ol>
+            <li><strong>F0</strong><span>car-001</span><small>Mốc người dùng đặt</small></li>
+            <li><strong>F2</strong><span>car-001</span><small>Mốc thứ hai</small></li>
+            <li class="draft"><strong>F4</strong><span>car-001</span><small>Nháp dự đoán đã lưu</small></li>
+          </ol><figcaption>Chỉ có F0 thì hộp ở F4 là bản xem trước tạm, chưa ghi vào dữ liệu. Mốc xác nhận là vị trí đã được người dùng chốt. Nháp đã lưu vẫn cần kiểm tra.</figcaption></figure>
+        </section>
+        <section class="story-chapter" id="chapter-data">
+          <div><p class="story-label">Dữ liệu và cách kiểm tra</p><h2>Đo trên cùng cửa sổ</h2>
+          <p id="benchmark-counts">Đang tải số liệu đối chứng…</p><p id="benchmark-coverage"></p></div>
+          <div><p>Hai lịch dùng cùng vật thể và khung hình. Chấm khoảng cách từ tâm dự đoán đến tâm tham chiếu ở F4, trước khi đặt mốc F4.</p>
+          <p>Studio trên web dùng ba cảnh mô phỏng. <a href="#rgb">Ảnh thật của scene-0916</a> được xem riêng từ ZIP. Nhãn tham chiếu chỉ dùng để đánh giá.</p></div>
+        </section>
+        <section class="story-chapter result-chapter" id="chapter-evidence">
+          <div><p class="story-label">Kết quả</p><h2>Thêm một mốc F2 giúp bao nhiêu?</h2>
+          <p>Cần thêm một lần đặt mốc thủ công cho mỗi cửa sổ. Thử nghiệm đo sai số tâm. Thời gian thao tác chưa được đo.</p><a href="#pose">So sánh tuyến tính và Hermite ↓</a></div>
+          <p id="benchmark-status" role="status">Đang tải kết quả…</p>
+          <div id="benchmark-results" hidden>
+            <div class="result-bar"><span>Chỉ F0</span><strong></strong><meter min="0" max="25" title="Sai số tâm trung vị tại F4, mét">0</meter></div>
+            <div class="result-bar"><span>F0 + F2</span><strong></strong><meter min="0" max="25" title="Sai số tâm trung vị tại F4, mét">0</meter></div>
+            <p id="benchmark-outcomes"></p>
+            <div class="story-examples">
+              <p><b>W061 · Bám tốt hơn</b><strong data-example="W061"></strong></p>
+              <p><b>W018 · Vẫn lệch lớn</b><strong data-example="W018"></strong></p>
+            </div>
+            <small>Nguồn số liệu · Phong, <a href="/home/paired-f4.json">tóm tắt đối chứng từng cửa sổ F4</a>.</small>
+          </div>
+        </section>
+        <section class="story-chapter" id="pose">
+          <div>
+            <p class="story-label">G05 · 7 tình huống · 104 khung giữa</p>
+            <h2>Bù chuyển động của xe thu dữ liệu đã đủ chưa?</h2>
+            <p>Vật đứng yên vẫn đổi vị trí trong hệ LiDAR khi xe thu dữ liệu di chuyển. Ego pose đưa hai mốc về cùng hệ tọa độ toàn cục. Vật thể vẫn có thể rẽ hoặc phanh giữa hai mốc.</p>
+            <p>Ở ca rẽ, Hermite giảm sai số nhưng vẫn lệch hơn 5 m. Ở ca đổi tốc độ, tuyến tính sau bù chuyển động còn lệch nhiều hơn trước. Hãy kiểm tra các khung giữa và thêm mốc khi cần.</p>
+            <details><summary>Thiết kế phép đo</summary>
+              <p>Ba cách dùng cùng hai mốc tham chiếu và cùng SLERP cho góc xoay. Đo trung bình sai số tâm 3D và IoU 3D trên các khung giữa. Sai số càng nhỏ càng tốt, IoU càng gần 1 càng tốt.</p>
+              <p>G05 mô phỏng nội suy tuyến tính, chưa đo trực tiếp trên CVAT. Bảy đoạn được chọn để minh họa, không đại diện toàn bộ nuScenes. Đã loại ca dự đoán tương lai.</p>
+            </details>
+          </div>
+          <div class="gap-panel">
+            <div class="gap-controls"><label>Tình huống<select id="pose-case" disabled></select></label></div>
+            <div aria-live="polite"><div id="pose-bars"></div><p id="pose-note">Đang tải phép đo…</p></div>
+            <a href="/studio.html#/">Thử QC từng khung trong Studio ↗</a>
+          </div>
+        </section>
+        <section class="story-chapter" id="keyframes">
+          <div>
+            <p class="story-label">Thử nghiệm nội suy · nuScenes</p>
+            <h2>Hai mốc có thể cách nhau bao xa?</h2>
+            <p>Với mỗi track, nhóm tìm cặp mốc xa nhất mà hộp 3D ở <b>mọi khung giữa</b> đều có độ chồng khớp 3D IoU ≥ 0,95 so với nhãn tham chiếu. Ví dụ, từ F0 đến F4 có ba khung cần kiểm tra.</p>
+            <p><a href="#motion">Xem tác động của mốc giữa ↓</a></p><p>Thử chọn nhóm xe rồi so sánh đi thẳng với rẽ gấp. Khi xe đổi hướng, hãy kiểm tra thêm một mốc giữa đoạn trước khi duyệt.</p>
+            <details><summary>Cách đọc kết quả và giới hạn</summary>
+              <p>Biểu đồ đếm track có ít nhất một cặp đạt, dùng nội suy tự động với hai đầu đã biết. Một track có thể góp vào nhiều thanh. Loại các track không có ba khung liên tiếp.</p>
+              <p>Đây là kết quả chọn đoạn sau khi xem nhãn chuẩn. Tỷ lệ này không dự báo độ chính xác ở khung tương lai hay thời gian tiết kiệm được.</p>
+              <small>G05 · <a href="/home/keyframes.json">Dữ liệu tổng hợp theo khoảng cách</a></small>
+            </details>
+          </div>
+          <div class="gap-panel">
+            <div class="gap-controls" hidden>
+              <label>Tập dữ liệu<select id="gap-split"><option value="val_113">Validation · 113 cảnh</option><option value="v1.0-mini_all10">Mini · 10 cảnh</option></select></label>
+              <label>Vật thể<select id="gap-family"><option value="">Tất cả nhóm</option><option value="road_vehicle">Xe đường bộ</option><option value="vru">Người và xe hai bánh</option><option value="stationary">Vật thể tĩnh</option></select></label>
+              <label>Chuyển động<select id="gap-motion"><option value="">Tất cả chuyển động</option><option value="steady_straight">Đi thẳng đều</option><option value="sharp_turn">Rẽ gấp</option><option value="ordinary_turn">Rẽ thường</option><option value="turn_with_speed_change">Rẽ và đổi tốc độ</option><option value="accel_or_brake">Tăng tốc hoặc phanh</option><option value="stop_and_go">Dừng rồi đi</option><option value="jitter_stationary">Đứng yên có dao động</option><option value="exact_stationary">Đứng yên hoàn toàn</option><option value="insufficient_span">Chưa đủ để phân loại</option></select></label>
+            </div>
+            <div aria-live="polite" aria-atomic="true">
+              <p id="gap-count">Đang tải dữ liệu nội suy…</p>
+              <div id="gap-chart"></div>
+              <small id="gap-note"></small>
+            </div>
+          </div>
+        </section>
+        <section class="story-chapter" id="motion">
+          <div>
+            <p class="story-label">Kiểm tra chuyển động · 7 tình huống</p>
+            <h2>Khi nào cần thêm mốc?</h2>
+            <p>Hai mốc đầu và cuối có thể bỏ sót đoạn xe phanh hoặc rẽ. Chọn một tình huống để xem điều gì thay đổi khi thêm mốc giữa từ nhãn chuẩn.</p>
+            <p>Đây là thử nghiệm với mốc lý tưởng. Trong Studio, hãy kiểm tra điểm LiDAR, chỉnh hộp rồi mới đặt mốc. Nhấn K trên hộp chưa sửa chỉ giữ lại dự đoán.</p>
+            <a href="/studio.html?example=turn#/scenes/sample-scene-0001">Thử QC xe rẽ trên LiDAR mô phỏng →</a>
+          </div>
+          <div class="gap-panel">
+            <div class="gap-controls"><label>Tình huống<select id="motion-case" disabled></select></label></div>
+            <div aria-live="polite" id="motion-results">Đang tải kết quả…</div>
+            <small>So sánh trên cùng các khung, loại mốc giữa khỏi cả hai lần chấm. Ngưỡng đạt là IoU 3D ≥ 0,95.</small>
+          </div>
+        </section>
+        <script type="module" src="/home/js/motion.js"></script>
+        <section class="story-chapter story-conclusion" id="chapter-conclusion">
+          <div><p class="story-label">Kết luận</p><h2>Kiểm tra trước khi chốt mốc</h2>
+          <p>Xe đang chạy hoặc đổi hướng vẫn cần người kiểm tra. Dùng ảnh RGB và đám mây điểm để xác nhận đúng xe trước khi đặt mốc.</p>
+          <a class="home-btn home-btn-primary" href="/studio.html#/">Mở demo</a></div>
+        </section>
+      </article>
+    </main>
+    <footer class="story-footer">EgoFlow · G05 <a href="/home/CREDITS.txt">Nguồn và ghi công hình ảnh</a> <a href="/home/assets/vf9/ASSET_MANIFEST_V4.json">Mô hình VF 9</a> <a href="/home/assets/street/STREET_ASSET_MANIFEST.json">Bề mặt đường phố</a></footer>
+  </section>
+</body>
+</html>

@@ -1,0 +1,748 @@
+/* ==========================================================================
+   N1-02B VF 9 Urban Story V4 — Editorial Typography & 5-Chapter Vertical Flow
+   STRICT SCOPING: Every selector is scoped under #project-home.vf9-experience
+   so #workspace-shell has zero CSS regressions.
+   Self-hosted SIL OFL 1.1 Vietnamese WOFF2 fonts (0 external CDN requests).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Self-Hosted Typography: Source Serif 4 (Display/Chapter) + Be Vietnam Pro
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("../assets/fonts/source-serif-4-600-700-vietnamese.woff2") format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("../assets/fonts/source-serif-4-600-700-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("../assets/fonts/source-serif-4-600-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/be-vietnam-pro-400-vietnamese.woff2") format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/be-vietnam-pro-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/be-vietnam-pro-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/be-vietnam-pro-500-vietnamese.woff2") format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/be-vietnam-pro-500-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/be-vietnam-pro-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/be-vietnam-pro-600-vietnamese.woff2") format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/be-vietnam-pro-600-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/be-vietnam-pro-600-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/be-vietnam-pro-700-vietnamese.woff2") format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/be-vietnam-pro-700-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/be-vietnam-pro-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* --------------------------------------------------------------------------
+   Root Font-Size Restoration on Home Route (Overrides styles.css 13px root
+   ONLY when body[data-route="home"], keeping #workspace-shell untouched)
+   -------------------------------------------------------------------------- */
+html:has(> body[data-route="home"]) {
+  font-size: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Hero Editorial Type Integration (v4)
+   -------------------------------------------------------------------------- */
+#project-home.vf9-experience {
+  --vf9-font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --vf9-font-body: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --vf9-font-mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+}
+
+#project-home.vf9-experience[data-hero-variant="v4"] #home-hero-title {
+  font-family: var(--vf9-font-display);
+  font-weight: 700;
+  font-size: clamp(1.65rem, 1.15rem + 1.5vw, 2.35rem);
+  line-height: 1.16;
+  font-size-adjust: from-font;
+}
+
+#project-home.vf9-experience[data-hero-variant="v4"] [data-scroll-beat] h2 {
+  font-family: var(--vf9-font-display);
+  font-weight: 700;
+  font-size-adjust: from-font;
+}
+
+/* --------------------------------------------------------------------------
+   Full-Width 5-Chapter Vertical Editorial Sequence (#vf9-story-release)
+   Replaces cramped multi-column dashboard card grids.
+   -------------------------------------------------------------------------- */
+#project-home.vf9-experience #vf9-story-release {
+  position: relative;
+  z-index: 10;
+  inline-size: 100%;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-block-start: 1px solid var(--vf9-border);
+  background: var(--vf9-bg);
+  font-family: var(--vf9-font-body);
+  font-size-adjust: from-font;
+}
+
+#project-home.vf9-experience .vf9-editorial-chapter {
+  inline-size: 100%;
+  border-block-end: 1px solid var(--vf9-border);
+  background: var(--vf9-bg);
+  scroll-margin-top: calc(var(--vf9-topbar-h, 56px) + 0.75rem);
+}
+
+#project-home.vf9-experience .vf9-editorial-chapter.vf9-chapter-surface-b {
+  background: var(--vf9-surface);
+}
+
+#project-home.vf9-experience .vf9-editorial-chapter:last-child {
+  border-block-end: 0;
+}
+
+#project-home.vf9-experience .vf9-chapter-inner {
+  max-inline-size: 1120px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+  padding-block: clamp(4.5rem, 7vw, 6.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-inline-size: 0;
+}
+
+/* Chapter Typography Scale & Measure */
+#project-home.vf9-experience .vf9-chapter-kicker {
+  margin: 0;
+  color: var(--vf9-teal-strong);
+  font-family: var(--vf9-font-body);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#project-home.vf9-experience .vf9-chapter-display {
+  margin: 0;
+  color: var(--vf9-text);
+  font-family: var(--vf9-font-display);
+  font-size: clamp(2.25rem, 1.45rem + 2.4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  font-size-adjust: from-font;
+  max-inline-size: 24ch;
+}
+
+#project-home.vf9-experience .vf9-chapter-title {
+  margin: 0;
+  color: var(--vf9-text);
+  font-family: var(--vf9-font-display);
+  font-size: clamp(1.75rem, 1.25rem + 1.5vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.016em;
+  text-wrap: balance;
+  font-size-adjust: from-font;
+  max-inline-size: 30ch;
+}
+
+#project-home.vf9-experience .vf9-chapter-lead {
+  margin: 0;
+  color: var(--vf9-text);
+  font-family: var(--vf9-font-body);
+  font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.22rem);
+  line-height: 1.64;
+  max-inline-size: 64ch;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+#project-home.vf9-experience .vf9-chapter-body,
+#project-home.vf9-experience .vf9-step-content p,
+#project-home.vf9-experience .vf9-ledger-row dd,
+#project-home.vf9-experience .vf9-action-copy p,
+#project-home.vf9-experience .vf9-note-block p,
+#project-home.vf9-experience .vf9-tech-list li {
+  margin: 0;
+  color: var(--vf9-text-secondary);
+  font-family: var(--vf9-font-body);
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  line-height: 1.65;
+  max-inline-size: 64ch;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+#project-home.vf9-experience #vf9-story-release code {
+  font-family: var(--vf9-font-mono);
+  font-size: 0.85em;
+  color: var(--vf9-teal-strong);
+  background: rgba(148, 163, 184, 0.11);
+  border: 0;
+  padding: 0.06rem 0.3rem;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  overflow-wrap: anywhere;
+}
+
+/* --------------------------------------------------------------------------
+   Chapter 01: Responsive 2-Figure Editorial SVG Comparison
+   -------------------------------------------------------------------------- */
+#project-home.vf9-experience .vf9-diagram-grid {
+  margin-block-start: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+#project-home.vf9-experience .vf9-diagram-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-inline-size: 0;
+}
+
+#project-home.vf9-experience .vf9-diagram-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-inline-size: 100%;
+}
+
+#project-home.vf9-experience .vf9-svg-panel {
+  fill: var(--vf9-surface);
+  stroke: var(--vf9-border);
+  stroke-width: 1.5;
+}
+
+#project-home.vf9-experience .vf9-svg-panel-accent {
+  fill: var(--vf9-surface-soft);
+  stroke: var(--vf9-teal);
+  stroke-width: 1.5;
+}
+
+#project-home.vf9-experience .vf9-svg-label-muted {
+  fill: var(--vf9-text-muted);
+  font-family: var(--vf9-font-mono);
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+#project-home.vf9-experience .vf9-svg-label-teal {
+  fill: var(--vf9-teal-strong);
+  font-family: var(--vf9-font-mono);
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+#project-home.vf9-experience .vf9-svg-title {
+  fill: var(--vf9-text);
+  font-family: var(--vf9-font-body);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+#project-home.vf9-experience .vf9-svg-mono {
+  fill: var(--vf9-amber-ink);
+  font-family: var(--vf9-font-mono);
+  font-size: 16.5px;
+  font-weight: 600;
+}
+
+#project-home.vf9-experience .vf9-svg-mono-teal {
+  fill: var(--vf9-teal-strong);
+  font-family: var(--vf9-font-mono);
+  font-size: 16.5px;
+  font-weight: 600;
+}
+
+#project-home.vf9-experience .vf9-svg-box-amber {
+  fill: var(--vf9-amber-soft);
+  stroke: var(--vf9-amber);
+  stroke-width: 2;
+}
+
+#project-home.vf9-experience .vf9-svg-box-teal {
+  fill: var(--vf9-teal-soft);
+  stroke: var(--vf9-teal-bright);
+  stroke-width: 2;
+}
+
+#project-home.vf9-experience .vf9-svg-box-draft {
+  fill: var(--vf9-amber-soft);
+  stroke: var(--vf9-amber);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+#project-home.vf9-experience .vf9-diagram-card figcaption {
+  color: var(--vf9-text-secondary);
+  font-size: 0.96rem;
+  line-height: 1.55;
+  max-inline-size: 56ch;
+}
+
+/* --------------------------------------------------------------------------
+   Chapter 02: 3-Stage Editorial Workflow Sequence
+   -------------------------------------------------------------------------- */
+#project-home.vf9-experience .vf9-workflow-track {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  border-block-start: 1px solid var(--vf9-border-strong);
+  padding-block-start: 2rem;
+}
+
+#project-home.vf9-experience .vf9-workflow-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-inline-size: 0;
+}
+
+#project-home.vf9-experience .vf9-step-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+#project-home.vf9-experience .vf9-step-head::after {
+  content: "";
+  flex: 1 1 auto;
+  block-size: 1px;
+  background: var(--vf9-border-strong);
+}
+
+#project-home.vf9-experience .vf9-step-num {
+  display: inline-block;
+  color: var(--vf9-teal-strong);
+  font-family: var(--vf9-font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+#project-home.vf9-experience .vf9-step-connector {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(45, 212, 191, 0.38);
+  background: var(--vf9-teal-soft);
+  color: var(--vf9-teal-strong);
+  font-family: var(--vf9-font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+#project-home.vf9-experience .vf9-step-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(45, 212, 191, 0.38);
+  background: var(--vf9-teal-soft);
+  color: var(--vf9-teal-strong);
+  font-family: var(--vf9-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+#project-home.vf9-experience .vf9-step-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+#project-home.vf9-experience .vf9-step-content h3 {
+  margin: 0;
+  color: var(--vf9-text);
+  font-family: var(--vf9-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* --------------------------------------------------------------------------
+   Chapter 03: Evidence & Hard-Cases Typographic Ledger
+   -------------------------------------------------------------------------- */
+#project-home.vf9-experience .vf9-evidence-ledger {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  border-block-start: 1px solid var(--vf9-border-strong);
+}
+
+#project-home.vf9-experience .vf9-ledger-row {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.34fr) minmax(0, 1fr);
+  gap: 0.65rem 2rem;
+  padding-block: 1.25rem;
+  border-block-end: 1px solid var(--vf9-border);
+  align-items: baseline;
+}
+
+#project-home.vf9-experience .vf9-ledger-row dt {
+  color: var(--vf9-text);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+#project-home.vf9-experience .vf9-ledger-row dd {
+  font-variant-numeric: tabular-nums;
+}
+
+#project-home.vf9-experience .vf9-chapter-cta {
+  margin-block-start: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.35rem;
+}
+
+#project-home.vf9-experience .vf9-cta-note {
+  color: var(--vf9-text-muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+  max-inline-size: 52ch;
+}
+
+/* --------------------------------------------------------------------------
+   Chapter 04: Stacked Full-Width Action Rows (NOT a 3-card grid)
+   -------------------------------------------------------------------------- */
+#project-home.vf9-experience #home-methods.vf9-chapter-inner {
+  gap: 1.5rem;
+}
+
+#project-home.vf9-experience .vf9-action-rows {
+  margin-block-start: 0.5rem;
+  border-block-start: 1px solid var(--vf9-border-strong);
+  display: flex;
+  flex-direction: column;
+}
+
+#project-home.vf9-experience .vf9-action-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.25rem 2.25rem;
+  align-items: center;
+  padding-block: 2rem;
+  border-block-end: 1px solid var(--vf9-border);
+}
+
+#project-home.vf9-experience .vf9-action-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-inline-size: 0;
+}
+
+#project-home.vf9-experience .vf9-action-tag {
+  color: var(--vf9-teal-strong);
+  font-family: var(--vf9-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+#project-home.vf9-experience .vf9-action-copy h3 {
+  margin: 0;
+  color: var(--vf9-text);
+  font-family: var(--vf9-font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.28;
+}
+
+#project-home.vf9-experience .vf9-action-cta {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Chapter 05: Team, Stack & Provenance Disclosure
+   -------------------------------------------------------------------------- */
+#project-home.vf9-experience .vf9-notes-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding-block-start: 0.5rem;
+}
+
+#project-home.vf9-experience .vf9-note-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+#project-home.vf9-experience .vf9-note-block h3 {
+  margin: 0;
+  color: var(--vf9-text);
+  font-family: var(--vf9-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+#project-home.vf9-experience .vf9-tech-list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+#project-home.vf9-experience #vf9-provenance-disclosure {
+  margin-block-start: 0.5rem;
+  padding: 1.4rem 1.6rem;
+  border-radius: 12px;
+  border: 1px solid var(--vf9-border-strong);
+  border-inline-start: 3px solid var(--vf9-teal-bright);
+  background: var(--vf9-surface);
+  color: var(--vf9-text-secondary);
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+#project-home.vf9-experience #vf9-provenance-disclosure p {
+  margin: 0.55rem 0 0;
+  max-inline-size: 68ch;
+  overflow-wrap: break-word;
+}
+
+#project-home.vf9-experience #vf9-provenance-disclosure p:first-child {
+  margin-block-start: 0;
+}
+
+#project-home.vf9-experience #vf9-provenance-disclosure a {
+  color: var(--vf9-teal-strong);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+#project-home.vf9-experience[data-hero-variant="v2"] #vf9-provenance-disclosure a {
+  color: var(--vf9-cta);
+}
+
+#project-home.vf9-experience .home-footer {
+  margin-block-start: 0.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--vf9-border);
+  color: var(--vf9-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+#project-home.vf9-experience .home-footer p {
+  margin: 0;
+  max-inline-size: 68ch;
+}
+
+/* --------------------------------------------------------------------------
+   Single-Fire IntersectionObserver Chapter Reveal
+   Semantic HTML starts visible by default; .is-reveal-pending is ONLY added
+   by JS to below-fold chapters when prefers-reduced-motion: no-preference.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  #project-home.vf9-experience .vf9-editorial-chapter.is-reveal-pending {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+
+  #project-home.vf9-experience .vf9-editorial-chapter.is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #project-home.vf9-experience .vf9-editorial-chapter.is-reveal-pending,
+  #project-home.vf9-experience .vf9-editorial-chapter.is-revealed {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Reflow: 900px / 768px / 390px / 320px & 200% Text Zoom
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  #project-home.vf9-experience .vf9-workflow-track {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+  }
+
+  #project-home.vf9-experience .vf9-step-connector {
+    transform: rotate(90deg);
+  }
+}
+
+@media (max-width: 768px) {
+  #project-home.vf9-experience .vf9-diagram-grid {
+    grid-template-columns: 1fr;
+    gap: 1.35rem;
+  }
+
+  #project-home.vf9-experience .vf9-chapter-inner {
+    padding-block: clamp(3.25rem, 8vw, 4.5rem);
+    gap: 1.25rem;
+  }
+
+  #project-home.vf9-experience .vf9-ledger-row {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  #project-home.vf9-experience .vf9-action-row {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding-block: 1.5rem;
+  }
+
+  #project-home.vf9-experience .vf9-action-cta {
+    justify-content: flex-start;
+  }
+
+  #project-home.vf9-experience #vf9-provenance-disclosure {
+    padding: 1.1rem 1.15rem;
+  }
+}
+
+@media (max-width: 400px) {
+  #project-home.vf9-experience .vf9-chapter-inner {
+    padding-inline: 0.875rem;
+  }
+
+  #project-home.vf9-experience .home-btn {
+    max-inline-size: 100%;
+    text-align: center;
+  }
+}

@@ -1,0 +1,37 @@
+/* G05 daylight layer. All presentation changes stay on this standalone home. */
+:root{color-scheme:light;font-family:"Be Vietnam Pro",system-ui,sans-serif}
+*{box-sizing:border-box}
+body[data-route=home]{margin:0;background:#f4f6f8;color:#162130}
+button{font:inherit}
+.visually-hidden{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip-link:focus{position:fixed;z-index:99;left:1rem;top:1rem;padding:.7rem 1rem;inline-size:auto;block-size:auto;clip-path:none;background:#fff;color:#0b625c}
+#project-home.vf9-experience[data-hero-variant=v4]{
+--vf9-bg:#ffffff;--vf9-surface:#f4f6f8;--vf9-surface-soft:#e6f0ef;--vf9-surface-glass:rgba(255,255,255,.96);
+--vf9-border:#d5dfdf;--vf9-border-strong:#728095;--vf9-text:#162130;--vf9-text-secondary:#384957;--vf9-text-muted:#526175;--vf9-cta:#0b625c;--vf9-cta-hover:#074c47;--vf9-cta-ink:#fff;
+--vf9-teal:#0b625c;--vf9-teal-strong:#0b625c;--vf9-teal-bright:#0c756d;--vf9-teal-soft:#dbefea;--vf9-amber:#955308;--vf9-amber-ink:#744308;--vf9-amber-soft:#fff2d9;--vf9-focus:#0b625c;
+--home-bg:#fff;--home-text:#162130;--home-text-secondary:#384957;--home-text-muted:#526175;--home-accent:#0b625c;--home-surface:#f4f6f8;
+}
+#project-home.vf9-experience #home-topbar{background:rgba(255,255,255,.97)}
+#project-home.vf9-experience .brand-mark{background:#d6efe9;border-color:#8bb9ae}
+#project-home.vf9-experience .brand-dot{background:#0b625c;box-shadow:none}
+#project-home.vf9-experience .home-nav-link:hover{background:#e9eeef}
+#project-home.vf9-experience #btn-home-workspace.home-nav-link{color:#0b625c;background:#edf6f3;border-color:#83a5a0}
+#project-home.vf9-experience #btn-home-workspace.home-nav-link:hover{background:#deeeea}
+#project-home.vf9-experience .home-btn-primary{border-color:#09564f;box-shadow:0 3px 12px #163a312b}
+#project-home.vf9-experience [data-scroll-beat="0"]{--vf9-text:#fff;--vf9-text-secondary:#f5f8fa;--vf9-text-muted:#f2f6f8;--vf9-focus:#caeee8}
+#project-home.vf9-experience #vf9-research-badge{background:#fff;border-color:#839e9b}
+#project-home.vf9-experience #hero-3d-fallback{background:#fff;color:#162130}
+#project-home.vf9-experience .home-footer{color:#526175}
+@media(prefers-reduced-motion:reduce){
+#project-home.vf9-experience #vf9-scroll-track{height:auto;min-height:0;block-size:auto;min-block-size:0}
+#project-home.vf9-experience #vf9-sticky-stage{position:relative;top:auto}
+#project-home.vf9-experience #vf9-poster-layer{opacity:1!important;visibility:visible!important}
+}
+@media(max-width:500px){#project-home.vf9-experience .home-topbar-inner{padding-inline:.55rem}#project-home.vf9-experience .home-nav{flex-wrap:wrap;gap:.25rem}#project-home.vf9-experience .home-nav-link{min-height:34px}}
+
+body[data-static-hero=true] #project-home.vf9-experience #vf9-scroll-track{block-size:auto;min-block-size:0}
+body[data-static-hero=true] #project-home.vf9-experience #vf9-sticky-stage{position:relative;inset-block-start:0}
+body[data-static-hero=true] #project-home.vf9-experience #vf9-poster-layer{opacity:1!important;visibility:visible!important}
+#project-home.vf9-experience #vf9-stage-telemetry{background:#fff}
+#project-home.vf9-experience #vf9-beat-rail [data-beat-index]{background:#fff;color:#162130;border-color:#728095}
+#project-home.vf9-experience #vf9-beat-rail [aria-current=step]{background:#0b625c;color:#fff}

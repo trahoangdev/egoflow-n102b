@@ -1,0 +1,16 @@
+#keyframes summary, #keyframes a {color:#08645c;cursor:pointer;font-weight:600}
+.gap-panel {background:white;border:1px solid #d5e2dd;padding:clamp(16px,2.2vw,32px);border-radius:12px;min-width:0;font-variant-numeric:tabular-nums}
+.gap-controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:14px}
+.gap-controls label {font-size:13px;font-weight:600;color:#365456}
+.gap-controls label:last-child {grid-column:1/-1}
+.gap-controls select {display:block;box-sizing:border-box;width:100%;font:400 15px system-ui;color:#182c30;background:#f4f6f5;border:1px solid #b7cdc7;border-radius:6px;margin-top:6px;padding:10px}
+.gap-row {display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;margin:18px 0;font-size:15px}
+.gap-row strong {color:#08645c}
+.gap-row div {width:100%;height:10px;border-radius:5px;background:linear-gradient(to right,#087870 var(--share),#e1ece8 var(--share))}
+#gap-note {color:#486164;line-height:1.6}
+#motion a {color:#07685c;font-weight:600;text-underline-offset:4px}
+#motion table {width:100%;border-collapse:collapse;margin:15px 0;font-size:clamp(13px,1.1vw,16px)}
+#motion th,#motion td {padding:12px 3px;border-bottom:1px solid #d5e2dd;text-align:right}
+#motion th:first-child {text-align:left}
+#motion td:last-child {color:#08645c;font-weight:650}
+#motion small {color:#486164;line-height:1.6}

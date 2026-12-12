@@ -1,0 +1,671 @@
+{
+  "asset_id": "vf9_urban_v4",
+  "blend_file": "vf9_urban_v4.blend",
+  "glb_file": "vf9_urban_v4.glb",
+  "poster_file": "vf9_poster_v4.png",
+  "cycles_4k_master_file": "results/ui3d/vf9_urban_v4/car_look/vf9_cycles_4k_master_3840x2160.png",
+  "generator_script": "build_vf9_urban_v4.py",
+  "car_look_js_module": "n1_02b/mvp_web/js/vf9_car_look_v4.js",
+  "preserved_baselines": {
+    "v1": {
+      "glb_file": "vf9_research.glb",
+      "poster_file": "vf9_poster.png",
+      "manifest_file": "ASSET_MANIFEST.json",
+      "query_switch": "?hero=v1",
+      "sha256_verified": "01fb6a8b40257885be1f7c2bb3cf67abeabc68ebaf0fbf139e34e415753ac1e5"
+    },
+    "v2": {
+      "blend_file": "vf9_studio_v2.blend",
+      "glb_file": "vf9_studio_v2.glb",
+      "poster_file": "vf9_poster_v2.png",
+      "manifest_file": "ASSET_MANIFEST_V2.json",
+      "query_switch": "?hero=v2",
+      "sha256_verified": "bbc262d677b4e4d7709d5f9d4440407043d872d44d53bc058e7f4c4166368967"
+    },
+    "v3": {
+      "blend_file": "vf9_twilight_v3.blend",
+      "glb_file": "vf9_twilight_v3.glb",
+      "poster_file": "vf9_poster_v3.png",
+      "manifest_file": "ASSET_MANIFEST_V3.json",
+      "query_switch": "?hero=v3",
+      "sha256_verified": "f3f027723fd0146b4b38bf29d70cf8a8a05b75fe2c81df8d61cad16e15f166d2"
+    }
+  },
+  "blender_provenance": {
+    "version": "4.5.9 LTS",
+    "build_hash": "8bf95cbd38d1",
+    "build_date": "2026-04-21",
+    "binary_path_verified": "Official Blender 4.5.9 LTS macOS arm64 DMG (sha256: e3a3d7aac381fb4e4d05197f99cd8899484d7e8bc4497c134066e6733f372238)",
+    "color_management": {
+      "view_transform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "exposure": 0.08
+    },
+    "modifiers_used": [
+      "MIRROR",
+      "SUBSURF",
+      "WEIGHTED_NORMAL"
+    ],
+    "studio_cameras_in_blend": [
+      "cam_persp_beat0_v4",
+      "cam_ortho_front",
+      "cam_ortho_side",
+      "cam_ortho_rear",
+      "cam_persp_front34",
+      "cam_persp_rear34",
+      "cam_persp_sensor"
+    ]
+  },
+  "glb_bytes": 1981756,
+  "glb_sha256": "aa695d544c33cecb1e839f02477664369b20bbcba37557a4c7b00b45a0b8075f",
+  "blend_bytes": 496785,
+  "blend_sha256": "cad45179fb5a25fcd76537dfe4b725696b5c39333661baebee066bfd885aeb6e",
+  "poster_bytes": 383940,
+  "poster_sha256": "c1f24af4923a90a95541e0542e5d5ebae6f3cabc796ed6c495a226f35c63c5b7",
+  "poster_dimensions_px": [
+    1600,
+    900
+  ],
+  "cycles_4k_master_bytes": 6028633,
+  "cycles_4k_master_sha256": "d0c863f08698d0b916e70775ff0d61d28903f9a289e73ed8b819664be4c3611c",
+  "cycles_4k_master_dimensions_px": [
+    3840,
+    2160
+  ],
+  "format": "glTF 2.0 binary (.glb)",
+  "extensions_used": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength"
+  ],
+  "license_and_provenance": {
+    "mesh_origin": "Original Class-A multi-part automotive 3D research reconstruction authored natively in Blender 4.5.9 LTS (2.5 mm recessed shutlines, parabolic & convex bi-LED optics, fluted DRL, ventilated cross-drilled rotors & multi-piston calipers, molded 275/45 R21 tires, watertight 3-row interior occluder, and machined roof sensor rig); zero third-party downloaded meshes.",
+    "mesh_license": "CC BY-SA 4.0 compatible research adaptation",
+    "visual_shape_references": [
+      {
+        "file": "handoff/vinfast-hero-references/vf9-ethan-llamas-cc-by-sa-4.0.jpg",
+        "author": "Ethan Llamas",
+        "license": "CC BY-SA 4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:2024_VinFast_VF9,_06-14-2024.jpg"
+      },
+      {
+        "file": "handoff/vinfast-hero-references/vf9-front-left-cc-by-sa-4.0.jpg",
+        "author": "Ethan Llamas",
+        "license": "CC BY-SA 4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:2024_VinFast_VF9,_front_left,_06-11-2024.jpg"
+      },
+      {
+        "file": "handoff/vinfast-hero-references/vf9-rear-right-cc-by-sa-4.0.jpg",
+        "author": "Ethan Llamas",
+        "license": "CC BY-SA 4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:2024_VinFast_VF9,_rear_right,_06-11-2024.jpg"
+      }
+    ],
+    "research_disclosure": "Cụm cảm biến minh họa (1 roof LiDAR + 6 fixed RGB camera modules) is a research illustration oriented to nuScenes v1.0-mini scene-0103 F0 calibration for N1-02B 3D cuboid annotation workflows — not VinFast factory stock hardware, not multimodal inference on missing local JPEGs, and not an endorsement claim."
+  },
+  "coordinate_contract": {
+    "handedness": "right-handed",
+    "units": "meters",
+    "forward_axis": "+X",
+    "up_axis": "+Y",
+    "right_axis": "+Z",
+    "ground_plane_y": 0.0,
+    "nuscenes_ego_to_hero_axis_rule": "(x_ego, y_ego, z_ego) -> (x_ego, z_ego, -y_ego); horizontal yaw theta -> (cos(theta), 0, -sin(theta))",
+    "wheelbase_m": 3.15,
+    "front_axle_x_m": 1.59,
+    "rear_axle_x_m": -1.56,
+    "wheel_radius_m": 0.395,
+    "world_bbox_min_m": [
+      -2.5591,
+      0.0,
+      -1.127
+    ],
+    "world_bbox_max_m": [
+      2.559,
+      1.828,
+      1.127
+    ],
+    "overall_dimensions_m": {
+      "length_x": 5.1181,
+      "height_y_with_sensor_rig": 1.828,
+      "body_roof_height_y": 1.6963,
+      "width_z_with_mirrors": 2.254,
+      "body_width_z_excl_mirrors": 2.004
+    }
+  },
+  "hierarchy": {
+    "root_node": "vf9_root",
+    "top_level_assemblies": [
+      "body_shell",
+      "front_doors",
+      "rear_doors",
+      "underbody",
+      "wheel_FL",
+      "wheel_FR",
+      "wheel_RL",
+      "wheel_RR",
+      "roof_lidar",
+      "scan_layer"
+    ],
+    "nested_door_nodes": {
+      "front_doors": [
+        "door_FL",
+        "door_FR"
+      ],
+      "rear_doors": [
+        "door_RL",
+        "door_RR"
+      ]
+    },
+    "nested_sensor_camera_nodes": [
+      "cam_front",
+      "cam_front_left",
+      "cam_front_right",
+      "cam_back_left",
+      "cam_back_right",
+      "cam_back"
+    ]
+  },
+  "sensor_rig_calibration_scene_0103_f0": {
+    "rig_label_vi": "Cụm cảm biến minh họa",
+    "lidar_node": "roof_lidar",
+    "scan_origin_node": "scan_layer",
+    "lidar_optical_center_m": [
+      0.33,
+      1.791,
+      0.0
+    ],
+    "cameras_spin": false,
+    "cameras": {
+      "cam_front": {
+        "channel": "CAM_FRONT",
+        "parent": "roof_lidar",
+        "local_position_m": [
+          0.175,
+          0.036,
+          -0.005
+        ],
+        "world_position_m": [
+          0.505,
+          1.732,
+          -0.005
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.005236,
+          0.0,
+          0.999986
+        ],
+        "local_forward_axis": "+X",
+        "world_optical_direction_xyz": [
+          0.999945,
+          0.0,
+          -0.010472
+        ],
+        "ego_yaw_deg": 0.6,
+        "hfov_deg": 65.1,
+        "wide_angle_lens": false,
+        "spinning": false,
+        "vertices": 429,
+        "triangles": 540
+      },
+      "cam_front_left": {
+        "channel": "CAM_FRONT_LEFT",
+        "parent": "roof_lidar",
+        "local_position_m": [
+          0.115,
+          0.034,
+          -0.235
+        ],
+        "world_position_m": [
+          0.445,
+          1.73,
+          -0.235
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.464069,
+          0.0,
+          0.885799
+        ],
+        "local_forward_axis": "+X",
+        "world_optical_direction_xyz": [
+          0.569279,
+          0.0,
+          -0.822144
+        ],
+        "ego_yaw_deg": 55.3,
+        "hfov_deg": 64.9,
+        "wide_angle_lens": false,
+        "spinning": false,
+        "vertices": 429,
+        "triangles": 540
+      },
+      "cam_front_right": {
+        "channel": "CAM_FRONT_RIGHT",
+        "parent": "roof_lidar",
+        "local_position_m": [
+          0.115,
+          0.034,
+          0.235
+        ],
+        "world_position_m": [
+          0.445,
+          1.73,
+          0.235
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          -0.481754,
+          0.0,
+          0.876307
+        ],
+        "local_forward_axis": "+X",
+        "world_optical_direction_xyz": [
+          0.535827,
+          0.0,
+          0.844328
+        ],
+        "ego_yaw_deg": -57.6,
+        "hfov_deg": 65.0,
+        "wide_angle_lens": false,
+        "spinning": false,
+        "vertices": 429,
+        "triangles": 540
+      },
+      "cam_back_left": {
+        "channel": "CAM_BACK_LEFT",
+        "parent": "roof_lidar",
+        "local_position_m": [
+          -0.125,
+          0.034,
+          -0.245
+        ],
+        "world_position_m": [
+          0.205,
+          1.73,
+          -0.245
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.812084,
+          0.0,
+          0.583541
+        ],
+        "local_forward_axis": "+X",
+        "world_optical_direction_xyz": [
+          -0.318959,
+          0.0,
+          -0.947768
+        ],
+        "ego_yaw_deg": 108.6,
+        "hfov_deg": 65.0,
+        "wide_angle_lens": false,
+        "spinning": false,
+        "vertices": 429,
+        "triangles": 540
+      },
+      "cam_back_right": {
+        "channel": "CAM_BACK_RIGHT",
+        "parent": "roof_lidar",
+        "local_position_m": [
+          -0.125,
+          0.034,
+          0.245
+        ],
+        "world_position_m": [
+          0.205,
+          1.73,
+          0.245
+        ],
+        "quaternion_xyzw": [
+          -0.0,
+          -0.83147,
+          -0.0,
+          0.55557
+        ],
+        "local_forward_axis": "+X",
+        "world_optical_direction_xyz": [
+          -0.382683,
+          0.0,
+          0.92388
+        ],
+        "ego_yaw_deg": -112.5,
+        "hfov_deg": 65.2,
+        "wide_angle_lens": false,
+        "spinning": false,
+        "vertices": 429,
+        "triangles": 540
+      },
+      "cam_back": {
+        "channel": "CAM_BACK",
+        "parent": "roof_lidar",
+        "local_position_m": [
+          -0.215,
+          0.048,
+          -0.008
+        ],
+        "world_position_m": [
+          0.115,
+          1.744,
+          -0.008
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.99999,
+          0.0,
+          0.004363
+        ],
+        "local_forward_axis": "+X",
+        "world_optical_direction_xyz": [
+          -0.999962,
+          0.0,
+          -0.008727
+        ],
+        "ego_yaw_deg": 179.5,
+        "hfov_deg": 90.1,
+        "wide_angle_lens": true,
+        "spinning": false,
+        "vertices": 429,
+        "triangles": 540
+      }
+    }
+  },
+  "totals": {
+    "vertices": 60148,
+    "triangles": 88574,
+    "materials": 23,
+    "material_names": [
+      "vf9_satin_trim",
+      "vf9_matte_liner",
+      "vf9_gloss_black",
+      "vf9_chrome_bright",
+      "vf9_led_white",
+      "vf9_lens_clear",
+      "vf9_brushed_chrome",
+      "vf9_projector_glass",
+      "vf9_satin_titanium",
+      "vf9_glass_tinted_front",
+      "vf9_glass_privacy_rear",
+      "vf9_interior_charcoal",
+      "vf9_paint_deep_teal",
+      "vf9_led_crimson",
+      "vf9_lens_red_clear",
+      "vf9_amber_reflector",
+      "vf9_mirror_glass",
+      "vf9_sensor_matte_black",
+      "vf9_machined_alloy",
+      "vf9_sensor_optics_teal",
+      "vf9_tire_rubber",
+      "vf9_brake_steel",
+      "vf9_caliper_slate"
+    ]
+  },
+  "parts": {
+    "body_shell": {
+      "pivot_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "vertices": 30186,
+      "triangles": 48732,
+      "world_bbox_min_m": [
+        -2.5591,
+        0.23,
+        -1.002
+      ],
+      "world_bbox_max_m": [
+        2.559,
+        1.6963,
+        1.002
+      ]
+    },
+    "front_doors": {
+      "pivot_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "vertices": 3460,
+      "triangles": 5712,
+      "world_bbox_min_m": [
+        -0.1885,
+        0.38,
+        -1.127
+      ],
+      "world_bbox_max_m": [
+        0.9445,
+        1.6333,
+        1.127
+      ]
+    },
+    "door_FL": {
+      "pivot_m": [
+        0.38,
+        0.85,
+        -0.965
+      ],
+      "vertices": 1730,
+      "triangles": 2856,
+      "world_bbox_min_m": [
+        -0.1885,
+        0.38,
+        -1.127
+      ],
+      "world_bbox_max_m": [
+        0.9445,
+        1.6333,
+        -0.711
+      ]
+    },
+    "door_FR": {
+      "pivot_m": [
+        0.38,
+        0.85,
+        0.965
+      ],
+      "vertices": 1730,
+      "triangles": 2856,
+      "world_bbox_min_m": [
+        -0.1885,
+        0.38,
+        0.711
+      ],
+      "world_bbox_max_m": [
+        0.9445,
+        1.6333,
+        1.127
+      ]
+    },
+    "rear_doors": {
+      "pivot_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "vertices": 2466,
+      "triangles": 4048,
+      "world_bbox_min_m": [
+        -1.2405,
+        0.38,
+        -0.9936
+      ],
+      "world_bbox_max_m": [
+        -0.191,
+        1.6352,
+        0.9936
+      ]
+    },
+    "door_RL": {
+      "pivot_m": [
+        -0.68,
+        0.88,
+        -0.965
+      ],
+      "vertices": 1233,
+      "triangles": 2024,
+      "world_bbox_min_m": [
+        -1.2405,
+        0.38,
+        -0.9936
+      ],
+      "world_bbox_max_m": [
+        -0.191,
+        1.6352,
+        -0.6923
+      ]
+    },
+    "door_RR": {
+      "pivot_m": [
+        -0.68,
+        0.88,
+        0.965
+      ],
+      "vertices": 1233,
+      "triangles": 2024,
+      "world_bbox_min_m": [
+        -1.2405,
+        0.38,
+        0.6923
+      ],
+      "world_bbox_max_m": [
+        -0.191,
+        1.6352,
+        0.9936
+      ]
+    },
+    "underbody": {
+      "pivot_m": [
+        0.0,
+        0.24,
+        0.0
+      ],
+      "vertices": 448,
+      "triangles": 698,
+      "world_bbox_min_m": [
+        -2.24,
+        0.226,
+        -0.963
+      ],
+      "world_bbox_max_m": [
+        2.26,
+        0.3447,
+        0.963
+      ]
+    },
+    "wheel_FL": {
+      "pivot_m": [
+        1.59,
+        0.395,
+        -0.858
+      ],
+      "vertices": 4649,
+      "triangles": 5776,
+      "world_bbox_min_m": [
+        1.195,
+        0.0,
+        -0.9978
+      ],
+      "world_bbox_max_m": [
+        1.985,
+        0.79,
+        -0.72
+      ]
+    },
+    "wheel_FR": {
+      "pivot_m": [
+        1.59,
+        0.395,
+        0.858
+      ],
+      "vertices": 4649,
+      "triangles": 5776,
+      "world_bbox_min_m": [
+        1.195,
+        0.0,
+        0.72
+      ],
+      "world_bbox_max_m": [
+        1.985,
+        0.79,
+        0.9978
+      ]
+    },
+    "wheel_RL": {
+      "pivot_m": [
+        -1.56,
+        0.395,
+        -0.858
+      ],
+      "vertices": 4553,
+      "triangles": 5688,
+      "world_bbox_min_m": [
+        -1.955,
+        0.0,
+        -0.9978
+      ],
+      "world_bbox_max_m": [
+        -1.165,
+        0.79,
+        -0.72
+      ]
+    },
+    "wheel_RR": {
+      "pivot_m": [
+        -1.56,
+        0.395,
+        0.858
+      ],
+      "vertices": 4553,
+      "triangles": 5688,
+      "world_bbox_min_m": [
+        -1.955,
+        0.0,
+        0.72
+      ],
+      "world_bbox_max_m": [
+        -1.165,
+        0.79,
+        0.9978
+      ]
+    },
+    "roof_lidar": {
+      "pivot_m": [
+        0.33,
+        1.696,
+        0.0
+      ],
+      "vertices": 5034,
+      "triangles": 6168,
+      "world_bbox_min_m": [
+        0.065,
+        1.6493,
+        -0.697
+      ],
+      "world_bbox_max_m": [
+        0.5482,
+        1.828,
+        0.697
+      ]
+    },
+    "scan_layer": {
+      "pivot_m": [
+        0.33,
+        1.791,
+        0.0
+      ],
+      "vertices": 150,
+      "triangles": 288,
+      "world_bbox_min_m": [
+        0.2722,
+        1.7894,
+        -0.0578
+      ],
+      "world_bbox_max_m": [
+        0.3878,
+        1.7926,
+        0.0578
+      ]
+    }
+  }
+}

@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>EgoFlow · Không gian gán nhãn</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d1117'/%3E%3Crect x='3' y='3' width='26' height='26' rx='5' fill='none' stroke='%2322d3ee' stroke-width='1.8'/%3E%3Crect x='10' y='10' width='12' height='12' rx='2' transform='rotate(45 16 16)' fill='%2322d3ee'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/workspace.css">
+  <link rel="stylesheet" href="/queue-demo.css">
+</head>
+<body data-theme="light" data-route="queue">
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <header id="top-bar" class="top-bar">
+    <div class="top-bar-left">
+      <a id="nav-queue-link" class="brand" href="/">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>EgoFlow <small>G05</small></span>
+      </a>
+      <nav id="studio-crumb" class="studio-crumb" aria-label="Active scene" hidden>
+        <a id="btn-back-queue" class="btn btn-ghost btn-sm" href="#/">Chọn cảnh</a>
+        <span class="divider-v" aria-hidden="true"></span>
+        <strong id="studio-scene-name" class="scene-title-inline"></strong>
+        <span id="studio-status-cell" class="status-pill"></span>
+        <span id="studio-rev-label" class="muted-text tabular"></span>
+      </nav>
+    </div>
+
+    <div id="workspace-frame-nav" hidden></div>
+    <div class="top-bar-right">
+      <div id="studio-workflow-actions" class="workflow-actions" hidden></div>
+      <span id="workspace-save-state" role="status" hidden>Đã đồng bộ</span>
+      <div id="workspace-header-actions"></div>
+      <button class="btn btn-sm fallback-setting" type="button" popovertarget="workspace-settings">Cài đặt</button>
+      <div id="workspace-settings" popover>
+      <div class="operator-controls">
+        <label for="input-actor" class="visually-hidden">Operator name</label>
+        <input id="input-actor" type="text" class="input-compact" placeholder="Operator" maxlength="40" aria-label="Operator name">
+        <label for="select-role" class="visually-hidden">Operator role</label>
+        <select id="select-role" class="select-compact" aria-label="Operator role">
+          <option value="labeler">Labeler</option>
+          <option value="reviewer">Reviewer</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <button id="btn-shortcuts" type="button" class="btn btn-sm" title="Keyboard shortcuts">Phím tắt</button>
+      <button id="btn-theme-toggle" type="button" class="btn btn-sm" aria-pressed="false" title="Toggle light or dark theme">Light</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- View 1: Task Queue (#/) -->
+  <main id="view-queue" class="view-queue">
+    <div class="queue-intro">
+      <a class="queue-back" href="/">← Trang chủ EgoFlow</a>
+      <h1>Thực hành gán nhãn 3D</h1>
+      <p>Ba cảnh LiDAR mô phỏng · Thay đổi chỉ lưu trong tab này. Hãy xuất bản nháp trước khi đóng tab.</p>
+      <a id="turn-demo" class="btn btn-primary" href="/studio.html?example=turn#/scenes/sample-scene-0001">Thử QC xe rẽ 90° · F0 → F19</a>
+      <ol class="practice-steps">
+        <li><b>Chọn xe</b> Bắt đầu ở giao lộ với hộp gợi ý.</li>
+        <li><b>Đặt mốc</b> Chỉnh hộp ở F0 và F2 cho cùng một xe.</li>
+        <li><b>Kiểm tra</b> So sánh dự đoán ở F4 rồi chạy QC.</li>
+      </ol>
+      <a class="queue-back" href="/#rgb">Xem 6 camera thật từ ZIP scene-0916 ↗</a>
+    </div>
+    <div class="queue-header-row" id="tasks">
+      <div><h2>Chọn cảnh</h2><p class="page-subtitle">Cảnh có nhãn gợi ý đã có sẵn hộp để bạn kiểm tra và chỉnh lại.</p></div>
+      <details hidden><summary>Thêm dữ liệu</summary>
+        <div class="queue-import">
+          <p><strong>nuScenes</strong> · Thư mục trên máy chạy Studio có <code>samples/</code> và <code>v1.0-mini/scene.json</code>.</p>
+          <p><strong>JSON</strong> · Nhãn gợi ý chuẩn Studio hoặc nuScenes results, gồm frame, ID và hình học hộp.</p>
+        </div>
+        <div class="queue-header-actions">
+          <button id="btn-open-ingest" class="btn btn-sm">Mở thư mục nuScenes</button>
+          <button id="btn-open-prelabels-batch" class="btn btn-sm">Nhập nhãn gợi ý JSON</button>
+          <button id="btn-load-sample" class="btn btn-sm">Tạo cảnh mô phỏng</button>
+        </div>
+      </details>
+    </div>
+    <section id="queue-summary" hidden></section>
+    <section class="queue-toolbar" aria-label="Filter scenes">
+      <div id="status-filter-group" class="segmented" role="group" aria-label="Status filter">
+        <button type="button" class="seg-btn is-active" data-status="all">Tất cả</button>
+        <button type="button" class="seg-btn" data-status="todo">Chưa làm</button>
+        <button type="button" class="seg-btn" data-status="pre_labeled">Có nhãn gợi ý</button>
+        <button type="button" class="seg-btn" data-status="in_labeling">Đang gán nhãn</button>
+        <button type="button" class="seg-btn" data-status="in_qa">Chờ kiểm tra</button>
+        <button type="button" class="seg-btn" data-status="rework">Cần sửa</button>
+        <button type="button" class="seg-btn" data-status="approved">Đã duyệt</button>
+        <button type="button" class="seg-btn" data-status="exported">Đã xuất</button>
+      </div>
+      <div class="toolbar-right">
+        <label for="filter-batch" class="visually-hidden">Batch</label>
+        <select id="filter-batch" class="select-compact">
+          <option value="all">Tất cả các lô</option>
+        </select>
+        <label for="filter-search" class="visually-hidden">Search scenes</label>
+        <input id="filter-search" type="search" class="input-compact input-search" placeholder="Tìm cảnh hoặc mô tả">
+      </div>
+    </section>
+
+    <div id="queue-empty" class="empty-state" hidden>
+      <h2>No scenes in database</h2>
+      <p>Load the built-in 3-scene urban sample dataset with LiDAR point clouds and detector pre-labels, or ingest a nuScenes folder.</p>
+      <div class="empty-actions">
+        <button id="btn-empty-sample" type="button" class="btn btn-primary">Load Sample Batch</button>
+      </div>
+    </div>
+
+    <div id="queue-table-wrap" class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Cảnh</th>
+            <th>Batch</th>
+            <th>Trạng thái</th>
+            <th>Số khung</th>
+            <th>Vật thể / Hộp</th>
+            <th>Pre-labels</th>
+            <th>Open Issues</th>
+            <th>Phụ trách</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="queue-tbody"></tbody>
+      </table>
+    </div>
+    <details class="results">
+      <summary>Kết quả thử nghiệm trên nuScenes · 5 cảnh</summary>
+      <h3>Thêm một mốc sớm giúp đặt hộp gần xe hơn</h3>
+      <p>G05 so vị trí tâm hộp dự đoán ở khung 4 với nhãn chuẩn trên 82 đoạn khó. Thanh ngắn hơn có nghĩa là lệch ít hơn.</p>
+      <div>Chỉ đánh khung 0 <meter min="0" max="21" value="20.56"></meter> 20,56 m</div>
+      <div>Đánh khung 0 và 2 <meter min="0" max="21" value="1.76"></meter> 1,76 m</div>
+      <p>Sai số trung vị giảm. 79 đoạn tốt hơn, 2 kém hơn và 1 bằng nhau. Vẫn còn 35 đoạn lệch từ 2 m. Khi xe rẽ hoặc phanh, hãy kiểm tra lại ảnh trước khi xác nhận.</p>
+      <small>Thử nghiệm dùng mốc chuẩn của nuScenes mini. Thời gian gán nhãn thực tế chưa được đo.</small>
+    </details>
+  </main>
+
+  <!-- View 2: 3D Labeling Studio (#/scenes/<token>) -->
+  <main id="view-studio" class="view-studio" hidden>
+    <div id="conflict-banner" class="conflict-banner" role="alert" hidden>
+      <span>Scene updated on server while editing (revision conflict).</span>
+      <button id="btn-conflict-reload" type="button" class="btn btn-sm btn-primary">Reload latest state</button>
+    </div>
+
+    <div id="locked-banner" class="locked-banner" role="status" hidden>
+      <span id="locked-banner-text">Scene is locked in current workflow status.</span>
+    </div>
+
+    <div class="studio-workspace">
+      <div id="workspace-toolbar" class="workspace-toolbar" aria-label="Công cụ gán nhãn"></div>
+      <!-- Center Viewport: 3D LiDAR + Optional Camera Strip -->
+      <section class="studio-center" aria-label="LiDAR viewport">
+        <div class="viewport-bar">
+          <div class="viewport-bar-group">
+            <label class="draw-class">Lớp mới <select id="draw-class" class="select-compact"></select></label>
+            <span id="draw-hint" hidden>Kéo từ đuôi đến đầu trên LiDAR · Esc hủy</span>
+            <div class="segmented" role="group" aria-label="Pointer tool">
+              <button id="btn-tool-select" type="button" class="seg-btn is-active" data-tool="select">Chọn (V)</button>
+              <button id="btn-tool-draw" type="button" class="seg-btn" data-tool="draw">Vẽ hộp (N)</button>
+              <button id="btn-tool-pin" type="button" class="seg-btn" data-tool="pin">Báo lỗi (I)</button>
+            </div>
+          </div>
+
+          <div class="viewport-bar-group">
+            <button id="btn-undo" type="button" class="btn btn-xs" disabled title="Undo (Ctrl/Cmd+Z)">Hoàn tác</button>
+            <button id="btn-reset-cam" type="button" class="btn btn-xs" title="Reset camera (R)">Đặt lại</button>
+            <button id="btn-focus-box" type="button" class="btn btn-xs" disabled title="Focus selected box">Cận cảnh</button>
+            <button id="btn-open-audit" type="button" class="btn btn-xs">Lịch sử</button>
+            <button id="btn-open-export" type="button" class="btn btn-xs">Xuất nhãn</button>
+          </div>
+        </div>
+
+        <div id="viewport-grid" class="viewport-grid" data-mode="3d">
+          <div id="three-wrap" class="canvas-pane">
+            <div id="three-mount" class="three-mount" tabindex="0" aria-label="3D LiDAR point cloud viewer"></div>
+            <div class="lidar-controls">
+              <div class="lidar-tools" role="group" aria-label="Chế độ hiển thị LiDAR">
+                <button type="button" data-lidar-mode="overview" aria-pressed="true">Toàn cảnh</button>
+                <button type="button" data-lidar-mode="annotation" aria-pressed="false">Gán nhãn</button>
+                <label id="lidar-box-toggle" title="Hiện hộp trong toàn cảnh"><input id="lidar-overview-boxes" checked type="checkbox"> Hộp</label>
+              </div>
+              <div class="lidar-tools" role="group" aria-label="Điều hướng camera LiDAR">
+                <button type="button" id="lidar-focus" title="Nhấp đúp hộp để xoay quanh vật thể đã chọn" disabled>Cận cảnh</button>
+                <button type="button" data-lidar-rotate="-15" aria-label="Xoay trái 15 độ" title="Xoay trái 15 độ">↶ 15°</button>
+                <button type="button" data-lidar-rotate="15" aria-label="Xoay phải 15 độ" title="Xoay phải 15 độ">↷ 15°</button>
+                <select id="lidar-preset" aria-label="Góc nhìn LiDAR 3D">
+                  <option value="perspective">Phối cảnh</option>
+                  <option value="top">Từ trên</option>
+                  <option value="front">Từ trước</option>
+                  <option value="rear">Từ sau</option>
+                  <option value="side">Từ bên</option>
+                </select>
+                <button type="button" id="lidar-reset" title="Đặt lại góc nhìn (R)">Đặt lại</button>
+                <button type="button" id="lidar-fullscreen" aria-label="Toàn màn hình LiDAR" aria-pressed="false" title="Toàn màn hình LiDAR">⛶</button>
+              </div>
+              <button type="button" id="lidar-settings-button" popovertarget="lidar-settings" aria-label="Cài đặt hiển thị LiDAR" title="Cài đặt hiển thị LiDAR">⚙</button>
+            </div>
+            <div id="lidar-settings" popover>
+              <strong>Hiển thị LiDAR 3D</strong>
+              <label>Màu điểm <select id="lidar-color"><option value="rgb">RGB camera</option><option value="height">Theo độ cao</option><option value="mono">Đơn sắc</option></select></label>
+              <label>Kích thước điểm <input id="lidar-size" type="range" value="1.5" min="1" max="4" step="0.25"></label>
+              <label>Độ sáng <input id="lidar-brightness" type="range" value="1" min="0.6" max="1.6" step="0.05"></label>
+              <label><input id="lidar-dim" type="checkbox"> Làm tối điểm ngoài hộp khi gán nhãn</label>
+              <label><input id="lidar-free-orbit" type="checkbox"> Xoay tự do theo chiều dọc</label>
+            </div>
+            <output id="lidar-rgb-status" class="lidar-status" aria-live="off"></output>
+            <div id="three-fallback" class="three-fallback" hidden>
+              <p>Trình duyệt không mở được WebGL.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="sections" class="workspace-fallback">
+          <div class="pane-source" id="pane-top"><canvas width="560" height="280" aria-label="Trên" hidden></canvas><p>Chọn hộp để xem mặt trên.</p></div>
+          <div class="pane-source" id="pane-front"><canvas width="560" height="280" aria-label="Trước" hidden></canvas><p>Chọn hộp để xem mặt trước.</p></div>
+          <div class="pane-source" id="pane-side"><canvas width="560" height="280" aria-label="Bên" hidden></canvas><p>Chọn hộp để xem mặt bên.</p></div>
+        </div>
+        <section id="camera-strip" class="pane-source">
+          <div class="rgb-tools">
+            <label><input id="rgb-boxes" type="checkbox" checked> Hộp 3D</label>
+            <label><input id="rgb-points" type="checkbox"> Điểm LiDAR</label>
+            <button class="btn btn-xs" id="zoom-out" hidden>6 ảnh</button>
+          </div>
+          <div id="rgb-grid"></div>
+          <small id="rgb-status">Bấm ảnh để phóng to</small>
+        </section>
+        <div id="workspace-grid"></div>
+        <div id="frame-message" hidden role="status"><span></span> <button id="btn-retry-frame" type="button" class="btn btn-sm" hidden>Thử lại</button></div>
+      </section>
+
+      <div class="grip" data-side="right" title="Kéo để đổi độ rộng thanh bên"></div>
+      <div id="workspace-sidebar" class="workspace-sidebar">
+      <aside class="studio-left workspace-tracks" aria-label="Tracks, segments, and QA queue">
+        <div class="rail-tabs rail-tabs-3" role="tablist" aria-label="Left panel mode">
+          <button id="tab-tracks" type="button" class="rail-tab is-active" role="tab" aria-selected="true" data-rail="tracks">
+            Vật thể <span id="tracks-count" class="tabular">0</span>
+          </button>
+          <button id="tab-classes" type="button" class="rail-tab" role="tab" aria-selected="false" data-rail="classes">Lớp</button>
+          <button id="tab-segments" title="Đoạn chưa duyệt" type="button" class="rail-tab" role="tab" aria-selected="false" data-rail="segments">
+            Đoạn <span id="segments-count" class="tabular">0</span>
+          </button>
+          <button id="tab-qa" title="Cảnh báo tự động và lỗi đang mở" type="button" class="rail-tab" role="tab" aria-selected="false" data-rail="qa">
+            QC <span id="qa-count" class="tabular">0</span>
+          </button>
+        </div>
+
+        <section id="panel-tracks" class="rail-panel">
+          <div class="panel-controls panel-controls-stack">
+            <label for="class-filter-select" class="visually-hidden">Filter by native category</label>
+            <select id="class-filter-select" class="select-compact" aria-label="Filter by category">
+              <option value="all">Mọi loại</option>
+            </select>
+            <label for="track-filter-input" class="visually-hidden">Filter tracks</label>
+            <input id="track-filter-input" type="search" class="input-compact" placeholder="Tìm vật thể">
+            <div class="count-strip tabular" aria-label="Box and track counts">
+              <span id="counter-visible-frame">Hiện: 0 / 0</span>
+              <span id="counter-scene-tracks">Vật thể: 0 / 0</span>
+            </div>
+          </div>
+          <ul id="track-list" class="track-list"></ul>
+        </section>
+
+        <section id="panel-classes" class="rail-panel" hidden>
+          <small>Chọn lớp cho hộp mới · Số vật thể trong cảnh</small>
+          <div id="class-list"></div>
+        </section>
+
+        <section id="panel-segments" class="rail-panel" hidden>
+          <div class="panel-controls batch-controls">
+            <div class="section-label">Scoped Batch Approval</div>
+            <div class="field-grid-2">
+              <label class="field-stack">
+                <span>Class scope</span>
+                <select id="batch-filter-class" class="select-compact">
+                  <option value="all">All classes</option>
+                </select>
+              </label>
+              <label class="field-stack">
+                <span>Max risk</span>
+                <input id="batch-filter-max-risk" type="number" min="0" max="1" step="0.05" value="0.40" class="input-compact tabular">
+              </label>
+            </div>
+            <div class="batch-btn-row">
+              <button id="btn-batch-preview" type="button" class="btn btn-xs">Preview Batch</button>
+              <button id="btn-batch-apply" type="button" class="btn btn-xs btn-primary">Apply Batch Approval</button>
+            </div>
+            <div id="batch-preview-box" class="batch-preview-box tabular" hidden></div>
+          </div>
+
+          <div id="reid-section" class="qa-section" hidden>
+            <div class="qa-section-head">
+              <strong>Re-ID Candidates</strong>
+              <span id="reid-count" class="muted-text tabular">0</span>
+            </div>
+            <ul id="reid-list" class="qa-list"></ul>
+          </div>
+
+          <div id="intermediate-section" class="qa-section" hidden>
+            <div class="qa-section-head">
+              <strong>Intermediate Objects</strong>
+              <span id="intermediate-count" class="muted-text tabular">0</span>
+            </div>
+            <ul id="intermediate-list" class="qa-list"></ul>
+          </div>
+
+          <div class="qa-section">
+            <div class="qa-section-head">
+              <strong>Risk-Ranked Segments</strong>
+              <span id="segments-summary-label" class="muted-text tabular">0</span>
+            </div>
+            <ul id="segment-list" class="qa-list"></ul>
+          </div>
+        </section>
+
+        <section id="panel-qa" class="rail-panel" hidden>
+          <div class="panel-controls qa-toolbar">
+            <button id="btn-run-qc-points" type="button" class="btn btn-xs">Check LiDAR points</button>
+            <button id="btn-new-issue" type="button" class="btn btn-xs btn-primary">+ Log Issue</button>
+          </div>
+          <div class="qa-section">
+            <div class="qa-section-head">
+              <strong>QA Issues</strong>
+              <span id="qa-issues-count" class="muted-text tabular">0</span>
+            </div>
+            <ul id="qa-issue-list" class="qa-list"></ul>
+          </div>
+          <div class="qa-section">
+            <div class="qa-section-head">
+              <strong>Auto-QC Checks</strong>
+              <span id="qc-warnings-count" class="muted-text tabular">0</span>
+            </div>
+            <ul id="qc-warning-list" class="qa-list"></ul>
+          </div>
+        </section>
+      </aside>
+
+      <aside class="studio-right" aria-label="Chi tiết vật thể">
+        <div class="details-heading"><strong>Chi tiết vật thể</strong><small id="support"></small></div>
+        <p id="next-action" role="status"></p>
+        <details id="point-review" hidden>
+          <summary></summary>
+          <p>Chọn khung để kiểm tra hộp đã lưu. Dưới 3 điểm cần xem kỹ. Ít điểm có thể do che khuất. Chỉnh hộp hoặc nhấn K để đặt mốc khi đã kiểm tra.</p>
+          <button type="button" class="btn btn-sm" id="priority-frame" hidden></button>
+          <div id="point-rows"></div>
+          <button class="btn btn-sm" type="button" id="point-export">Xuất QC của vật thể</button>
+          <button class="btn btn-sm" type="button" id="point-undo">Hoàn tác gần nhất</button>
+        </details>
+        <div id="inspector-empty" class="inspector-empty">
+          <details><summary>Cài đặt nâng cao</summary><div class="scene-settings-block">
+            <label class="checkbox-row">
+              <input id="toggle-auto-interp" type="checkbox" checked>
+              <span>Auto-interpolate between keyframes</span>
+            </label>
+            <label class="field-row">
+              <span>Curve mode</span>
+              <select id="select-curve-mode" class="select-compact">
+                <option value="auto">Tự động</option>
+                <option value="linear">Linear + SLERP</option>
+                <option value="dynamic">Dynamic Multi-Anchor</option>
+                <option value="c09_2a">C09 GBDT 2-Anchor</option>
+                <option value="c09_ma">C09 GBDT Multi-Anchor</option>
+                <option value="c07_ma">C07 Kinematic Multi-Anchor</option>
+              </select>
+            </label>
+            <div class="scene-metrics-list tabular" id="inspector-scene-metrics"></div>
+          </div></details>
+        </div>
+
+        <div id="inspector-active" class="inspector-active" hidden>
+          <div class="inspector-head">
+            <div class="inspector-head-title">
+              <strong id="insp-track-id" class="tabular"></strong>
+              <span id="insp-source-tag" class="source-tag"></span>
+              <div id="insp-badges" class="badge-row"></div>
+            </div>
+            <button id="btn-delete-box" type="button" class="btn btn-xs btn-danger" title="Delete box at current frame (Del)">Xóa</button>
+          </div>
+
+          <form id="inspector-form" class="inspector-form" novalidate>
+            <label class="field-stack">
+              <span>Lớp vật thể</span>
+              <select id="insp-class" class="select-compact"></select>
+            </label>
+            <label id="insp-custom-class-wrap" class="field-stack" hidden>
+              <span>Custom Category String</span>
+              <input id="insp-custom-class-input" type="text" class="input-compact" placeholder="custom.my_object">
+            </label>
+
+            <label class="field-stack">
+              <span>Mức che khuất</span>
+              <select id="insp-visibility" class="select-compact">
+                <option value="full">Nhìn rõ</option>
+                <option value="partial">Che một phần</option>
+                <option value="heavy">Che nhiều</option>
+                <option value="unknown">Chưa rõ</option>
+                <option value="absent">Vắng mặt</option>
+              </select>
+            </label>
+            <div id="insp-visibility-warn" class="inline-warn" hidden>
+              Kiểm tra mức che khuất trước khi duyệt.
+            </div>
+
+            <details><summary>Vị trí, kích thước và góc xoay</summary>
+            <div class="field-grid-3 tabular">
+              <label class="field-stack">
+                <span>X (m)</span>
+                <input id="insp-x" type="number" step="0.001" class="input-compact">
+              </label>
+              <label class="field-stack">
+                <span>Y (m)</span>
+                <input id="insp-y" type="number" step="0.001" class="input-compact">
+              </label>
+              <label class="field-stack">
+                <span>Z (m)</span>
+                <input id="insp-z" type="number" step="0.001" class="input-compact">
+              </label>
+            </div>
+
+            <div class="field-grid-3 tabular">
+              <label class="field-stack">
+                <span>Rộng (m)</span>
+                <input id="insp-w" type="number" step="0.001" min="0.05" max="40" class="input-compact">
+              </label>
+              <label class="field-stack">
+                <span>Dài (m)</span>
+                <input id="insp-l" type="number" step="0.001" min="0.05" max="40" class="input-compact">
+              </label>
+              <label class="field-stack">
+                <span>Cao (m)</span>
+                <input id="insp-h" type="number" step="0.001" min="0.05" max="40" class="input-compact">
+              </label>
+            </div>
+
+            <div class="field-grid-2 tabular">
+              <label class="field-stack">
+                <span>Góc xoay (°)</span>
+                <input id="insp-yaw" type="number" step="0.1" class="input-compact">
+              </label>
+
+            </div>
+            </details>
+          </form>
+
+          <details id="track-more"><summary>Thao tác nâng cao</summary><button id="btn-end-track-here" class="btn btn-xs" type="button" hidden>Kết thúc sau khung này</button>
+        <details class="extra-tools"><summary>Công cụ cả cảnh</summary>
+          <button id="btn-discover-intermediate" class="btn btn-xs">Tìm vật thể giữa các mốc</button>
+          <button id="btn-accept-frame-prelabels" class="btn btn-xs" hidden>Duyệt gợi ý khung này</button>
+          <button id="btn-accept-scene-prelabels" class="btn btn-xs" hidden>Duyệt gợi ý toàn cảnh</button>
+        </details>
+        <div id="insp-provenance-meta" class="provenance-strip tabular"></div>
+
+          <div class="track-ops-section">
+            <div class="section-label">Tạo nhãn dự đoán</div>
+            <div class="prop-row">
+              <label for="prop-steps" class="visually-hidden">Steps</label>
+              <input id="prop-steps" type="number" min="1" max="20" value="2" class="input-compact prop-steps-input tabular" aria-label="Frames to propagate">
+              <button id="btn-prop-back" type="button" class="btn btn-xs">Lùi</button>
+              <button id="btn-prop-fwd" type="button" class="btn btn-xs btn-primary">Tiến</button>
+            </div>
+
+            <div class="section-label">Review &amp; Lifecycle</div>
+            <div class="ops-grid">
+              <button id="btn-op-accept-segment" type="button" class="btn btn-xs btn-ok">Accept Segment</button>
+              <button id="btn-op-reject-box" type="button" class="btn btn-xs btn-danger">Reject Box</button>
+              <button id="btn-op-mark-absence" type="button" class="btn btn-xs">Mark Absence</button>
+              <button id="btn-op-clear-absence" type="button" class="btn btn-xs">Clear Absence</button>
+              <button id="btn-op-resolve-reid" type="button" class="btn btn-xs">Resolve Re-ID</button>
+              <button id="btn-op-accept-track" type="button" class="btn btn-xs">Promote Pre-labels</button>
+            </div>
+
+            <div class="section-label">Track Actions</div>
+            <div class="ops-grid">
+              <button id="btn-op-sync-size" type="button" class="btn btn-xs">Sync Size</button>
+              <button id="btn-op-interp" type="button" class="btn btn-xs">Re-interpolate</button>
+              <button id="btn-op-split" type="button" class="btn btn-xs">Split Here</button>
+              <button id="btn-op-merge" type="button" class="btn btn-xs">Merge Track</button>
+              <button id="btn-op-trunc-after" type="button" class="btn btn-xs">Truncate After</button>
+              <button id="btn-op-trunc-before" type="button" class="btn btn-xs">Truncate Before</button>
+              <button id="btn-op-delete-track" type="button" class="btn btn-xs btn-danger">Delete Track</button>
+            </div>
+          </div>
+
+          <div class="scene-settings-block compact">
+            <label class="checkbox-row">
+              <input id="toggle-auto-interp-active" type="checkbox" checked>
+              <span>Auto-interpolate keyframes</span>
+            </label>
+            <label class="field-row">
+              <span>Curve</span>
+              <select id="select-curve-mode-active" class="select-compact">
+                <option value="auto">Tự động</option>
+                <option value="linear">Linear</option>
+                <option value="dynamic">Dynamic MA</option>
+                <option value="c09_2a">C09 2A</option>
+                <option value="c09_ma">C09 MA</option>
+                <option value="c07_ma">C07 MA</option>
+              </select>
+            </label>
+          </div></details>
+        </div>
+      </aside>
+      <div id="workspace-keyframe-actions" class="workspace-keyframe-actions" hidden>
+        <small>Mốc xác nhận · hộp 3D của khung hiện tại</small>
+        <button type="button" id="btn-cancel-draft" class="btn btn-sm" hidden>Hoàn nguyên</button>
+        <button id="btn-confirm-keyframe" type="button" class="btn btn-sm btn-ok" title="Promote current frame box to confirmed keyframe at exact geometry (K)">Đặt mốc (K)</button>
+      </div>
+      </div>
+    </div>
+
+    <!-- Bottom Synchronized Timeline Dock -->
+    <footer class="timeline-dock" aria-label="Synchronized track timeline">
+      <div class="timeline-controls">
+        <button id="btn-prev-frame" type="button" class="btn btn-xs" title="Previous frame (A / Left)">Trước</button>
+        <button id="btn-play-toggle" type="button" class="btn btn-xs" title="Play / Pause (Space)">Phát</button>
+        <button id="btn-next-frame" type="button" class="btn btn-xs" title="Next frame (D / Right)">Sau</button>
+        <span id="timeline-frame-label" class="tabular frame-readout">F0 / 0</span>
+        <span id="timeline-elapsed-label" class="muted-text tabular">+0.0s / +0.0s</span>
+        <span id="timeline-box-count" class="muted-text tabular">Hiện: 0 / 0 · Vật thể: 0 / 0</span>
+        <span id="timeline-track-meta" class="provenance-pill tabular" hidden></span>
+        <span id="timeline-sensor-warn" class="badge badge-danger" hidden>NO SENSOR</span>
+      </div>
+      <div class="timeline-legend" aria-label="Chú giải timeline"><span>● Mốc</span><span>▪ Nội suy</span><span>▫ Ngoại suy</span><span>◇ Preview tạm</span><span>× Vắng</span><span>! QC</span></div>
+      <div id="timeline-strip" class="timeline-strip" role="listbox" aria-label="Keyframe and absence timeline"></div>
+    </footer>
+  </main>
+
+  <!-- Native Dialogs -->
+  <dialog id="dialog-ingest" class="modal">
+    <form id="form-ingest" method="dialog" class="modal-body">
+      <div class="modal-head">
+        <h2>Mở dữ liệu nuScenes</h2>
+        <button type="button" class="btn btn-xs btn-ghost" data-close-dialog>Close</button>
+      </div>
+      <label class="field-stack">
+        <span>Đường dẫn trên máy chạy Studio tới thư mục chứa samples/ và v1.0-mini/scene.json</span>
+        <input id="ingest-dataroot" type="text" class="input-compact" placeholder="data/nuscenes-mini" required>
+      </label>
+      <div class="field-grid-2">
+        <label class="field-stack">
+          <span>Version</span>
+          <input id="ingest-version" type="text" class="input-compact" value="v1.0-mini" required>
+        </label>
+        <label class="field-stack">
+          <span>Batch name (optional)</span>
+          <input id="ingest-batch-name" type="text" class="input-compact" placeholder="Drive batch">
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-sm btn-primary">Nạp cảnh</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-prelabels" class="modal">
+    <form id="form-prelabels" method="dialog" class="modal-body">
+      <div class="modal-head">
+        <h2>Nhập hộp dự đoán</h2>
+        <button type="button" class="btn btn-xs btn-ghost" data-close-dialog>Close</button>
+      </div>
+      <label class="field-stack">
+        <span>Chọn tệp JSON chứa hộp dự đoán theo cảnh và khung hình. Ảnh và tệp ZIP dùng ở bước nạp dữ liệu.</span>
+        <input id="prelabels-file" type="file" accept=".json,application/json" required>
+      </label>
+      <div class="field-grid-2">
+        <label class="field-stack">
+          <span>Target scene (optional for batch JSON)</span>
+          <select id="prelabels-scene" class="select-compact">
+            <option value="">Auto-match from JSON</option>
+          </select>
+        </label>
+        <label class="field-stack">
+          <span>Import mode</span>
+          <select id="prelabels-mode" class="select-compact">
+            <option value="merge">Merge (keep human edits)</option>
+            <option value="replace_prelabels">Replace unreviewed pre-labels</option>
+            <option value="replace_all">Replace all boxes</option>
+          </select>
+        </label>
+      </div>
+      <label class="field-stack">
+        <span>Minimum score threshold</span>
+        <input id="prelabels-min-score" type="number" step="0.05" min="0" max="1" value="0.0" class="input-compact tabular">
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-sm btn-primary">Nhập nhãn</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-absence" class="modal">
+    <form id="form-absence" method="dialog" class="modal-body">
+      <div class="modal-head">
+        <h2 id="absence-modal-title">Mark Track Absence / Occlusion</h2>
+        <button type="button" class="btn btn-xs btn-ghost" data-close-dialog>Close</button>
+      </div>
+      <div class="field-grid-2 tabular">
+        <label class="field-stack">
+          <span>Start frame</span>
+          <input id="absence-start" type="number" min="0" class="input-compact" required>
+        </label>
+        <label class="field-stack">
+          <span>End frame</span>
+          <input id="absence-end" type="number" min="0" class="input-compact" required>
+        </label>
+      </div>
+      <label class="field-stack">
+        <span>Reason</span>
+        <select id="absence-reason" class="select-compact">
+          <option value="temporary_occlusion">Temporary occlusion</option>
+          <option value="out_of_fov">Out of sensor range</option>
+          <option value="exited_scene">Exited scene</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+      <label class="field-stack">
+        <span>Note (optional)</span>
+        <input id="absence-note" type="text" class="input-compact" placeholder="Occluded behind truck">
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-sm btn-primary">Mark Absent</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-reid" class="modal">
+    <form id="form-reid" method="dialog" class="modal-body">
+      <div class="modal-head">
+        <h2 id="reid-modal-title">Resolve Ambiguous Re-ID</h2>
+        <button type="button" class="btn btn-xs btn-ghost" data-close-dialog>Close</button>
+      </div>
+      <label class="field-stack">
+        <span>Candidate track</span>
+        <select id="reid-target-select" class="select-compact"></select>
+      </label>
+      <label class="field-stack">
+        <span>Resolution action</span>
+        <select id="reid-action-select" class="select-compact">
+          <option value="merge">Merge tracks (same physical object)</option>
+          <option value="keep_separate">Keep separate (distinct crossing objects)</option>
+        </select>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-sm btn-primary">Resolve Re-ID</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-issue" class="modal">
+    <form id="form-issue" method="dialog" class="modal-body">
+      <div class="modal-head">
+        <h2>Log QA Issue</h2>
+        <button type="button" class="btn btn-xs btn-ghost" data-close-dialog>Close</button>
+      </div>
+      <div class="field-grid-2">
+        <label class="field-stack">
+          <span>Issue type</span>
+          <select id="issue-type" class="select-compact">
+            <option value="box_fit">Box fit</option>
+            <option value="heading">Heading</option>
+            <option value="class_error">Class error</option>
+            <option value="missing_object">Missing object</option>
+            <option value="false_positive">False positive</option>
+            <option value="id_switch">ID switch</option>
+            <option value="size_drift">Size drift</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label class="field-stack">
+          <span>Severity</span>
+          <select id="issue-severity" class="select-compact">
+            <option value="blocker">Blocker</option>
+            <option value="minor">Minor</option>
+          </select>
+        </label>
+      </div>
+      <div class="field-grid-2">
+        <label class="field-stack">
+          <span>Frame</span>
+          <input id="issue-frame" type="number" min="0" class="input-compact tabular" required>
+        </label>
+        <label class="field-stack">
+          <span>Track ID (optional)</span>
+          <input id="issue-track" type="text" class="input-compact">
+        </label>
+      </div>
+      <p id="issue-pin-info" class="muted-text tabular" hidden></p>
+      <label class="field-stack">
+        <span>Comment</span>
+        <textarea id="issue-comment" rows="3" class="input-compact" placeholder="Describe what needs fixing" required></textarea>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-sm btn-primary">Create Issue</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-reason" class="modal">
+    <form id="form-reason" method="dialog" class="modal-body">
+      <div class="modal-head">
+        <h2 id="reason-title">Confirm Action</h2>
+        <button type="button" class="btn btn-xs btn-ghost" data-close-dialog>Close</button>
+      </div>
+      <label class="field-stack">
+        <span id="reason-label">Reason</span>
+        <textarea id="reason-input" rows="3" class="input-compact" placeholder="Enter reason"></textarea>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" data-close-dialog>Cancel</button>
+        <button id="reason-submit" type="submit" class="btn btn-sm btn-primary">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-track-modal" class="modal">
+    <form id="form-track-modal" method="dialog" class="modal-body">
+      <div class="modal-head">
+        <h2 id="track-modal-title">Track Operation</h2>
+        <button type="button" class="btn btn-xs btn-ghost" data-close-dialog>Close</button>
+      </div>
+      <label id="track-modal-split-wrap" class="field-stack" hidden>
+        <span>New Track ID (optional)</span>
+        <input id="track-modal-new-id" type="text" class="input-compact" placeholder="Leave blank to auto-assign">
+      </label>
+      <label id="track-modal-merge-wrap" class="field-stack" hidden>
+        <span>Merge with target track</span>
+        <select id="track-modal-merge-select" class="select-compact"></select>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-export" class="modal modal-lg">
+    <div class="modal-body">
+      <div class="modal-head">
+        <h2>Export Scene Annotations</h2>
+        <button type="button" class="btn btn-xs btn-ghost" data-close-dialog>Close</button>
+      </div>
+      <div class="export-controls">
+        <div class="segmented" role="group" aria-label="Export format">
+          <button type="button" class="seg-btn is-active" data-export-fmt="standard">Standard JSON</button>
+          <button type="button" class="seg-btn" data-export-fmt="nuscenes">nuScenes Compat</button>
+          <button type="button" class="seg-btn" data-export-fmt="audit">Audit Log</button>
+        </div>
+        <span id="export-sha-label" class="muted-text tabular"></span>
+      </div>
+      <pre class="json-preview"><code id="export-json-code"></code></pre>
+      <div class="modal-actions">
+        <button id="btn-export-copy" type="button" class="btn btn-sm">Copy JSON</button>
+        <button id="btn-export-download" type="button" class="btn btn-sm">Download JSON</button>
+        <button id="btn-export-release" type="button" class="btn btn-sm btn-primary" hidden>Release Official Export</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-audit" class="modal modal-lg">
+    <div class="modal-body">
+      <div class="modal-head">
+        <h2>Scene Event History</h2>
+        <button type="button" class="btn btn-xs btn-ghost" data-close-dialog>Close</button>
+      </div>
+      <ul id="audit-event-list" class="audit-list"></ul>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-shortcuts" class="modal">
+    <div class="modal-body">
+      <div class="modal-head">
+        <h2>Keyboard Shortcuts</h2>
+        <button type="button" class="btn btn-xs btn-ghost" data-close-dialog>Close</button>
+      </div>
+      <table class="shortcuts-table">
+        <tbody>
+          <tr><td><code>A</code> / <code>D</code> or <code>&larr;</code> / <code>&rarr;</code></td><td>Previous / Next frame</td></tr>
+          <tr><td><code>Q</code> / <code>E</code></td><td>Previous / Next keyframe on selected track</td></tr>
+          <tr><td><code>Space</code></td><td>Play / Pause timeline</td></tr>
+          <tr><td><code>V</code> / <code>N</code> / <code>I</code></td><td>Chọn / Vẽ hộp 3D / Ghim lỗi</td></tr>
+          <tr><td><code>W</code> / <code>S</code></td><td>Propagate forward / backward</td></tr>
+          <tr><td><code>R</code> / Nhấp đúp</td><td>Đặt lại / Cận cảnh</td></tr>
+          <tr><td><code>Ctrl/Cmd + Z</code></td><td>Undo last mutation</td></tr>
+          <tr><td><code>Xóa</code> / <code>Backspace</code></td><td>Delete box at current frame</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </dialog>
+
+  <script type="module" src="/workspace/workspace.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

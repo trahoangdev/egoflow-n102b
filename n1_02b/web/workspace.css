@@ -1,0 +1,162 @@
+/* Compact EgoFlow shell. Existing canvases own their rendering and input. */
+body[data-route="studio"] {height:100dvh;overflow:hidden;display:flex;flex-direction:column;font-size:13px}
+body[data-route="studio"] #top-bar {height:50px;min-height:50px;flex-wrap:nowrap;padding:0 11px;flex:none;gap:8px}
+body[data-route="studio"] #top-bar :is(.top-bar-left,.top-bar-right) {flex-wrap:nowrap;gap:6px}
+#top-bar .brand {font-weight:700;font-size:17px}
+#top-bar .brand small {font-size:11px;color:var(--text-muted);font-weight:600}
+#workspace-frame-nav .ant-app,#workspace-header-actions .ant-app {display:flex;align-items:center;gap:2px}
+#workspace-frame-nav .ant-input-number {width:50px}
+.nav-total {min-width:26px;color:var(--text-muted)}
+#workspace-save-state {white-space:nowrap;font-size:11px;color:var(--text-muted)}
+#workspace-save-state[data-dirty="true"] {color:#965105;font-weight:700}
+#workspace-settings {inset:56px 12px auto auto;margin:0;gap:8px;background:var(--surface);color:var(--text);border:1px solid var(--border);padding:12px;border-radius:6px;box-shadow:0 6px 22px #17304120}
+#workspace-settings:popover-open {display:flex;flex-wrap:wrap}
+#workspace-settings .operator-controls {display:flex}
+body[data-route="queue"] #workspace-header-actions button:not(:last-child) {display:none}
+body[data-route="studio"] .view-studio {flex:1 1 0;height:auto;min-height:0;overflow:hidden}
+body[data-route="studio"] .studio-workspace {grid-template-columns:50px minmax(0,1fr) 5px var(--right,320px);gap:0;min-height:0}
+body[data-route="studio"] .studio-workspace.sidebar-collapsed {grid-template-columns:50px minmax(0,1fr)}
+.sidebar-collapsed :is(#workspace-sidebar,.grip) {display:none}
+.workspace-toolbar {background:var(--surface);border-right:1px solid var(--border);padding-top:8px}
+.workspace-toolbar .ant-app {display:grid;justify-items:center;gap:5px}
+.workspace-toolbar .ant-btn {width:34px;height:34px;font-size:17px}
+.workspace-sidebar {min-height:0;min-width:0;display:flex;flex-direction:column;background:var(--surface);overflow:hidden}
+.workspace-sidebar .studio-left {flex:0 1 min(38%,246px);max-height:42%;min-height:90px;overflow:auto;border-right:0;border-bottom:1px solid var(--border);font-size:12px}
+.workspace-sidebar .studio-left:has(#panel-qa:not([hidden]),#panel-segments:not([hidden])) {flex-basis:53%;max-height:62%}
+.workspace-sidebar .rail-tabs {position:sticky;top:0;background:var(--surface);z-index:1}
+.workspace-sidebar .studio-right {min-height:0;flex:1;overflow:auto;padding:9px 12px}
+.workspace-sidebar .panel-controls {padding:6px}
+.workspace-sidebar .track-item {padding:5px 8px;cursor:pointer;gap:7px}
+.workspace-sidebar .track-main {gap:1px}
+.details-heading {display:flex;justify-content:space-between;align-items:baseline;gap:5px}
+#support {font-size:10px;text-align:right}
+.workspace-sidebar #next-action {margin:7px 0;padding:6px 8px;font-size:12px}
+.workspace-sidebar .extra-tools {order:2}
+.workspace-sidebar #inspector-active .field-stack .input-compact {min-height:27px}
+.workspace-sidebar #inspector-active .field-grid-2,.workspace-sidebar #inspector-active .field-grid-3 {gap:5px}
+.workspace-sidebar .inspector-form {gap:6px}
+.studio-center {position:relative;display:flex;min-width:0;min-height:0;padding:6px;background:var(--bg);gap:5px}
+.studio-center .viewport-bar {padding:0 0 2px;border:0;gap:4px;background:none}
+.studio-center .viewport-bar-group {gap:4px;flex-wrap:wrap}
+#draw-hint {position:absolute;top:36px;left:15px;z-index:5;border-radius:5px;padding:5px 8px;pointer-events:none}
+#frame-message {position:absolute;top:42px;left:12px;z-index:6;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:7px 10px}
+#workspace-grid {flex:1;min-height:0;min-width:0;overflow:auto;position:relative}
+#workspace-grid>.ant-app {min-height:100%;position:relative}
+.rgl-wrap {position:relative}
+.react-grid-layout {min-height:100%}
+.workspace-pane {background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:5px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pane-header {height:29px;min-height:29px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding:0 4px 0 8px;gap:5px;font-size:12px}
+.pane-drag {font-weight:650;flex:1;cursor:move;user-select:none;touch-action:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pane-drag .anticon {color:var(--text-muted);margin-right:4px}
+.pane-actions {display:flex;align-items:center}
+.pane-actions .ant-btn {height:24px}
+.pane-body {flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.pane-body .viewport-grid {min-height:0;height:100%}
+.pane-body .canvas-pane {min-height:0}
+.pane-source[id^="pane-"] {height:100%;min-height:0;display:grid;place-items:center;background:#101a26;color:#e1edf5;overflow:hidden}
+.pane-source[id^="pane-"] p {padding:8px;text-align:center;font-size:12px}
+.pane-source[id^="pane-"] canvas {display:block;max-width:100%;height:100%;width:auto;object-fit:contain;touch-action:none;cursor:move}
+#workspace-grid:has(.pane-maximized),#workspace-grid:has(#camera-strip.zoom) {overflow:hidden}
+.workspace-pane.pane-maximized,.workspace-pane:has(#camera-strip.zoom) {position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important;z-index:9}
+#workspace-grid:has(.pane-maximized) :is(.rgl-wrap,.react-grid-layout),
+#workspace-grid:has(#camera-strip.zoom) :is(.rgl-wrap,.react-grid-layout) {position:absolute;inset:0;height:100%!important}
+.workspace-pane.pane-dimmed {visibility:hidden}
+#workspace-grid:has(#camera-strip.zoom) .workspace-pane:has(#camera-strip.zoom) {visibility:visible;z-index:10}
+.workspace-pane:has(#camera-strip.zoom) >.react-resizable-handle,.workspace-pane.pane-maximized >.react-resizable-handle {display:none}
+.react-resizable-handle {z-index:3;filter:contrast(1.4);touch-action:none}
+.egoflow-react-grid #sections,.egoflow-react-grid .fallback-setting {display:none}
+.egoflow-react-grid :is([data-tool],#btn-undo,#btn-focus-box,#btn-open-export) {display:none}
+#camera-strip {flex:auto;display:flex;flex-direction:column;padding:4px 6px;min-height:0;min-width:0;overflow:auto}
+#camera-strip .rgb-tools {display:flex;justify-content:flex-start;margin:0 0 3px;font-size:11px;gap:9px;flex:none}
+#rgb-grid {flex:1;min-height:120px;grid-template-rows:repeat(2,minmax(56px,1fr));gap:4px}
+#rgb-grid>div {aspect-ratio:auto;min-width:0;min-height:0;border-radius:3px}
+#rgb-grid canvas {object-fit:contain}
+#rgb-grid span {font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rgb-status {font-size:10px;line-height:1.4;flex:none}
+#camera-strip.zoom {position:static;inset:auto;box-shadow:none;padding:6px}
+#camera-strip.zoom #rgb-grid {flex:1;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);width:100%;max-width:none}
+#camera-strip.zoom #rgb-grid>div {width:auto;height:100%;aspect-ratio:16/9;max-width:100%}
+.timeline-dock {min-height:88px;padding:4px 10px 6px;flex:none}
+.timeline-dock .timeline-strip {padding-block:2px}
+.timeline-legend {display:flex;gap:10px;color:var(--text-muted);font-size:10px;line-height:1.3}
+body[data-route="studio"] :focus-visible {outline:2px solid #218d86;outline-offset:2px}
+body[data-route="queue"] .queue-intro {padding:24px 0 18px;margin-bottom:16px;border-bottom:1px solid var(--border)}
+.queue-intro h1 {font-size:clamp(26px,4vw,42px);letter-spacing:-.035em;margin:11px 0 3px}
+.queue-intro p,.queue-import {color:var(--text-muted);line-height:1.6}
+.queue-back {font-weight:650;color:var(--accent)}
+#queue-tbody .recommended-scene td:first-child {border-left:3px solid #16877d}
+@media(max-width:1340px) {
+  body[data-route="studio"] .studio-workspace {grid-template-columns:50px minmax(0,1fr) 5px var(--right,306px)}
+  #studio-rev-label {display:none}
+}
+@media(max-width:1023px) {
+  body[data-route="studio"] .studio-workspace {grid-template-columns:48px minmax(0,1fr)}
+  .studio-workspace>.grip {display:none}
+  .workspace-sidebar {position:absolute;right:0;top:50px;bottom:90px;width:min(320px,55vw);z-index:12;box-shadow:-2px 0 12px #18243840}
+  #studio-crumb .status-pill,#workspace-save-state {display:none}
+}
+.pane-source[id^="pane-"] {position:relative}
+.pane-source[id^="pane-"] canvas {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:100%;width:auto;max-width:100%}
+.workspace-keyframe-actions {flex:none;display:flex;align-items:center;gap:5px;justify-content:flex-end;padding:7px 8px;border-top:1px solid var(--border);background:var(--surface)}
+.workspace-keyframe-actions small {font-size:10px;color:var(--text-muted);margin-right:auto;max-width:115px}
+.workspace-keyframe-actions .btn {white-space:nowrap}
+.frame-glyph {font-size:11px;line-height:9px;font-weight:750}
+.frame-keyframe,.frame-reviewed {color:#147956}
+.frame-interpolated {color:#1759a4}
+.frame-propagated,.frame-prelabel,.frame-review {color:#a45305}
+.frame-outside,.frame-issue {color:#ab343b}
+body[data-route="studio"] .toast-region {inset:auto auto 97px 62px;pointer-events:none}
+
+/* Three.js LiDAR pane. Keep camera controls outside the pointer surface. */
+#three-wrap {background:#292b31;color:#f6f7fa;isolation:isolate}
+#three-wrap .three-mount > canvas {display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#three-wrap .three-mount > canvas:active {cursor:grabbing}
+#three-wrap .lidar-controls {position:absolute;inset:8px 8px auto;display:flex;align-items:flex-start;flex-wrap:wrap;gap:4px;pointer-events:none;z-index:2}
+.lidar-controls .lidar-tools {display:flex;align-items:center;gap:2px;padding:2px;background:#15181de8;border:1px solid #ffffff24;border-radius:6px;pointer-events:auto}
+.lidar-controls button,.lidar-controls select {border:0;background:transparent;color:#f1f3f7;padding:3px 6px;border-radius:4px;font-family:inherit;font-size:11px;font-weight:600;line-height:18px;cursor:pointer;white-space:nowrap}
+.lidar-controls select {color-scheme:dark;background:#282d36}
+.lidar-controls button:is(:hover,[aria-pressed="true"]),.lidar-controls select:hover {background:#404855}
+.lidar-controls #lidar-settings-button {margin-left:auto;background:#15181de8;border:1px solid #ffffff24;font-size:15px;pointer-events:auto}
+#lidar-box-toggle {padding-inline:3px;font-size:11px;cursor:pointer;white-space:nowrap}
+#lidar-box-toggle input {vertical-align:middle;accent-color:#9fceb7}
+#lidar-settings {inset:95px 14px auto auto;margin:0;max-width:calc(100vw - 28px);width:280px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);box-shadow:0 8px 30px #10151c35}
+#lidar-settings:popover-open {display:grid;gap:10px}
+#lidar-settings label {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+#lidar-settings label:has(input[type="checkbox"]) {justify-content:flex-start}
+#lidar-settings select,#lidar-settings button {background:var(--bg);color:var(--text);border:1px solid var(--border);padding:4px 6px;border-radius:4px}
+#lidar-settings input[type="range"] {width:94px}
+.lidar-status {position:absolute;bottom:8px;left:8px;max-width:calc(100% - 16px);border-radius:4px;padding:3px 6px;background:#15181de8;color:#e1e3e8;font-size:11px;font-variant-numeric:tabular-nums;pointer-events:none}
+.lidar-status:empty {display:none}
+.lidar-labels {position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lidar-labels span {position:absolute;left:0;top:0;padding:1px 4px;border-radius:3px;background:#15181ddc;color:#e3e9ef;line-height:15px;font-size:10px;white-space:nowrap}
+.lidar-labels [data-selected="true"] {background:#272019;color:#ffdc95;font-weight:700;z-index:1}
+.lidar-labels [data-source="preview"] {border:1px dashed currentColor}
+#three-wrap:fullscreen {border:0;width:100vw;height:100dvh}
+#three-wrap:fullscreen .lidar-controls {inset:14px 14px auto}
+
+.split-grid {position:absolute;inset:0 -5px -5px 0}
+.split-grid .workspace-pane {position:absolute}
+#workspace-grid {overflow:hidden}
+#workspace-grid>.ant-app {height:100%}
+.split-grid .pane-maximized {width:calc(100% - 5px)!important;height:calc(100% - 5px)!important}
+.pane-resize {position:absolute;bottom:0;right:0;width:21px;height:21px;z-index:4;cursor:ns-resize;touch-action:none;background:linear-gradient(135deg,transparent 46%,#08766e 47%)}
+.pane-resize.slot-0 {cursor:nwse-resize}
+.pane-resize:hover {background-color:#16b9ab66}
+.zoom-step {font:17px/1 sans-serif;width:24px;height:24px;background:none;border:0;cursor:pointer;color:inherit}
+.zoom-step:hover {background:#08766e20}
+.draw-class {display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
+#draw-class {width:185px}
+#draw-hint {position:static;font-size:12px;padding:4px 8px}
+.pane-source[id^="pane-"] canvas {width:100%;height:100%;object-fit:fill}
+.workspace-sidebar summary {cursor:pointer;padding:5px 0;font-size:12px}
+.workspace-sidebar #next-action {font-size:12px;margin:4px 0 8px}
+#rgb-grid {min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))}
+#camera-strip.zoom #rgb-grid {container-type:size}
+#camera-strip.zoom #rgb-grid>div {width:min(100cqw,177.7778cqh);height:auto}
+.workspace-sidebar .rail-tabs {grid-template-columns:1.25fr .7fr 1fr 1fr}
+#panel-classes {overflow:auto;padding:7px}
+#panel-classes small {color:var(--text-muted)}
+#class-list {display:grid;gap:2px;margin-top:5px}
+#class-list button {display:flex;align-items:center;gap:8px;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:6px;cursor:pointer;border-radius:4px}
+#class-list button:hover,#class-list button[aria-pressed=true] {background:#08766e1a}
+#class-list small {margin-left:auto}

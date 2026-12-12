@@ -1,0 +1,39 @@
+{
+  "asset_id": "Asphalt012",
+  "title": "ambientCG Asphalt012 (1K-JPG, web-optimized)",
+  "author": "Lennart Demes (ambientCG)",
+  "license": "CC0 1.0 Universal (Public Domain Dedication)",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/view?id=Asphalt012",
+  "download_url": "https://ambientcg.com/get?file=Asphalt012_1K-JPG.zip",
+  "files": [
+    {
+      "file": "asphalt012_color_1k.jpg",
+      "source_archive_member": "Asphalt012_1K-JPG_Color.jpg",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "bytes": 232189,
+      "sha256": "9315055d0f61e864a8a68ff16e99717cab73554ec2fefcfd254798ff278b3831"
+    },
+    {
+      "file": "asphalt012_normal_gl_1k.jpg",
+      "source_archive_member": "Asphalt012_1K-JPG_NormalGL.jpg",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "bytes": 304503,
+      "sha256": "453a1b839e6498eb176120645b1d1f4983f0ad4bfd89b4dd07eb859ce0d3a61e"
+    },
+    {
+      "file": "asphalt012_roughness_1k.jpg",
+      "source_archive_member": "Asphalt012_1K-JPG_Roughness.jpg",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "bytes": 237239,
+      "sha256": "587c6e2efa3482807e3c306a74846d24932e9ff5bea4384774da1660d4436832"
+    }
+  ],
+  "total_bytes": 773931
+}

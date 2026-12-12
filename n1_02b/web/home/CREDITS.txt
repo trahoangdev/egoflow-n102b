@@ -1,0 +1,9 @@
+# VF 9 asset references
+
+Three reference photos by **Ethan Llamas**, available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Local copies resized to a 1600-pixel long edge. Use in design/research and keep attribution/license with any redistributed adaptation.
+
+- [General VF 9 view](https://commons.wikimedia.org/wiki/File:2024_VinFast_VF9,_06-14-2024.jpg) → `vf9-ethan-llamas-cc-by-sa-4.0.jpg`
+- [Front-left three-quarter](https://commons.wikimedia.org/wiki/File:2024_VinFast_VF9,_front_left,_06-11-2024.jpg) → `vf9-front-left-cc-by-sa-4.0.jpg`
+- [Rear-right three-quarter](https://commons.wikimedia.org/wiki/File:2024_VinFast_VF9,_rear_right,_06-11-2024.jpg) → `vf9-rear-right-cc-by-sa-4.0.jpg`
+
+[Official VinFast VF 9 exterior gallery](https://vinfastauto.com/vn_vi/hinh-anh-vinfast-vf-9-noi-that-ngoai-that) and [side profiles in brochure, p. 13](https://static-cms-prod.vinfastauto.com/brochure/11112026/16112026%20Brochure%20VF%209.pdf#page=13) are external research references. They are not copies bundled in this folder.

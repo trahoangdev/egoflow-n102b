@@ -1,0 +1,77 @@
+{
+  "package": "three",
+  "version": "0.187.0",
+  "license": "MIT",
+  "upstream_repository": "https://github.com/mrdoob/three.js",
+  "upstream_tarball_url": "https://registry.npmjs.org/three/-/three-0.187.0.tgz",
+  "tarball_sha256": "ff540832ded0cfe919764d24a3d88f3e2a05f23303f876423e4f893841e90728",
+  "packaging_note": "three@0.187.0 ships ESM build/three.module.js importing ./three.core.js (no build/three.module.min.js in npm tarball). Minimal runtime subset vendored locally with zero network imports and no importmap required.",
+  "files": {
+    "LICENSE": {
+      "upstream_path": "package/LICENSE",
+      "bytes": 1081,
+      "sha256_upstream": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+      "sha256_vendored": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+      "modified": false
+    },
+    "three.module.js": {
+      "upstream_path": "package/build/three.module.js",
+      "bytes": 658900,
+      "sha256_upstream": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+      "sha256_vendored": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+      "modified": false
+    },
+    "three.core.js": {
+      "upstream_path": "package/build/three.core.js",
+      "bytes": 1474799,
+      "sha256_upstream": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
+      "sha256_vendored": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
+      "modified": false
+    },
+    "OrbitControls.js": {
+      "upstream_path": "package/examples/jsm/controls/OrbitControls.js",
+      "bytes": 40930,
+      "sha256_upstream": "e7fca2fe9e7670a828af9b28084669a5909445b7f36f1f26cee9bf8f2961c32c",
+      "sha256_vendored": "a747d56dd959510407777f1800792b2b52c0a435980fd6e40caf303d8a674b9e",
+      "modified": true,
+      "patch_reason": "Rewrite bare ESM specifier from three to ./three.module.js so browser ESM loads without importmap.",
+      "patch_diff": "--- a/examples/jsm/controls/OrbitControls.js\n+++ b/n1_02b/mvp_web/vendor/three/OrbitControls.js\n@@ -9,7 +9,7 @@\n \tPlane,\n \tRay,\n \tMathUtils\n-} from 'three';\n+} from './three.module.js';\n \n /**\n  * Fires when the camera has been transformed by the controls.\n"
+    },
+    "GLTFLoader.js": {
+      "upstream_path": "package/examples/jsm/loaders/GLTFLoader.js",
+      "bytes": 119859,
+      "sha256_upstream": "532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1",
+      "sha256_vendored": "7bbda9f3af9b5acbd89a33cfc0aeb020f34d2d31a72829c79c0b354f9502c8e5",
+      "modified": true,
+      "patch_reason": "Rewrite bare ESM specifier from three and relative addon specifiers to flat ./three.module.js and sibling ./ modules so browser ESM loads without importmap or CDN.",
+      "patch_diff": "--- a/examples/jsm/loaders/GLTFLoader.js\n+++ b/n1_02b/mvp_web/vendor/three/GLTFLoader.js\n@@ -64,9 +64,9 @@\n \tVectorKeyframeTrack,\n \tSRGBColorSpace,\n \tInstancedBufferAttribute\n-} from 'three';\n-import { toTrianglesDrawMode } from '../utils/BufferGeometryUtils.js';\n-import { clone } from '../utils/SkeletonUtils.js';\n+} from './three.module.js';\n+import { toTrianglesDrawMode } from './BufferGeometryUtils.js';\n+import { clone } from './SkeletonUtils.js';\n \n /**\n  * A loader for the glTF 2.0 format.\n"
+    },
+    "RoomEnvironment.js": {
+      "upstream_path": "package/examples/jsm/environments/RoomEnvironment.js",
+      "bytes": 4972,
+      "sha256_upstream": "55f466192cc84298755a424c5e040345006b2ee1455589b3b54126c2ea4123f4",
+      "sha256_vendored": "77d4d2bed2b60cb98424764264aedd84b56bbf3211e0f48430e15608aeded9dc",
+      "modified": true,
+      "patch_reason": "Rewrite bare ESM specifier from three and relative addon specifiers to flat ./three.module.js and sibling ./ modules so browser ESM loads without importmap or CDN.",
+      "patch_diff": "--- a/examples/jsm/environments/RoomEnvironment.js\n+++ b/n1_02b/mvp_web/vendor/three/RoomEnvironment.js\n@@ -8,7 +8,7 @@\n  \tPointLight,\n  \tScene,\n  \tObject3D,\n-} from 'three';\n+} from './three.module.js';\n \n /**\n  * This class represents a scene with a basic room setup that can be used as\n"
+    },
+    "BufferGeometryUtils.js": {
+      "upstream_path": "package/examples/jsm/utils/BufferGeometryUtils.js",
+      "bytes": 39165,
+      "sha256_upstream": "7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7",
+      "sha256_vendored": "319782169ed48af21fcaa251d839ecb8e58f14174aacbf68b74a437f3d6a3a98",
+      "modified": true,
+      "patch_reason": "Rewrite bare ESM specifier from three and relative addon specifiers to flat ./three.module.js and sibling ./ modules so browser ESM loads without importmap or CDN.",
+      "patch_diff": "--- a/examples/jsm/utils/BufferGeometryUtils.js\n+++ b/n1_02b/mvp_web/vendor/three/BufferGeometryUtils.js\n@@ -10,7 +10,7 @@\n \tTriangleStripDrawMode,\n \tTrianglesDrawMode,\n \tVector3,\n-} from 'three';\n+} from './three.module.js';\n \n /**\n  * @module BufferGeometryUtils\n"
+    },
+    "SkeletonUtils.js": {
+      "upstream_path": "package/examples/jsm/utils/SkeletonUtils.js",
+      "bytes": 11547,
+      "sha256_upstream": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f",
+      "sha256_vendored": "eedd768765d6553f8082953ab3882e2c86dacc2eb7d180a312d1d52e86bb35c5",
+      "modified": true,
+      "patch_reason": "Rewrite bare ESM specifier from three and relative addon specifiers to flat ./three.module.js and sibling ./ modules so browser ESM loads without importmap or CDN.",
+      "patch_diff": "--- a/examples/jsm/utils/SkeletonUtils.js\n+++ b/n1_02b/mvp_web/vendor/three/SkeletonUtils.js\n@@ -7,7 +7,7 @@\n \tSkeletonHelper,\n \tVector3,\n \tVectorKeyframeTrack\n-} from 'three';\n+} from './three.module.js';\n \n /**\n  * @module SkeletonUtils\n"
+    }
+  }
+}

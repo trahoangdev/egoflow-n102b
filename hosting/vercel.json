@@ -1,0 +1,7 @@
+{
+  "framework": null,
+  "outputDirectory": "public",
+  "redirects": [{"source": "/home", "destination": "/", "permanent": false}],
+  "functions": {"api/studio.py": {"includeFiles": "n1_02b/**"}},
+  "headers": [{"source": "/(.*)", "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]}]
+}

@@ -1,0 +1,142 @@
+[
+  {
+    "case": "static",
+    "anchors": [
+      12,
+      22,
+      33
+    ],
+    "original": {
+      "n": 19,
+      "error_m": 0.054,
+      "iou": 0.9631,
+      "passed": 19
+    },
+    "midpoint": {
+      "n": 19,
+      "error_m": 0.0271,
+      "iou": 0.9813,
+      "passed": 19
+    }
+  },
+  {
+    "case": "long_gap",
+    "anchors": [
+      8,
+      19,
+      31
+    ],
+    "original": {
+      "n": 21,
+      "error_m": 0.0005,
+      "iou": 0.9992,
+      "passed": 21
+    },
+    "midpoint": {
+      "n": 21,
+      "error_m": 0.0006,
+      "iou": 0.9991,
+      "passed": 21
+    }
+  },
+  {
+    "case": "turn",
+    "anchors": [
+      8,
+      15,
+      23
+    ],
+    "original": {
+      "n": 13,
+      "error_m": 5.0528,
+      "iou": 0.1063,
+      "passed": 0
+    },
+    "midpoint": {
+      "n": 13,
+      "error_m": 0.9898,
+      "iou": 0.5997,
+      "passed": 0
+    }
+  },
+  {
+    "case": "speed_change",
+    "anchors": [
+      4,
+      12,
+      20
+    ],
+    "original": {
+      "n": 14,
+      "error_m": 5.4701,
+      "iou": 0.0669,
+      "passed": 0
+    },
+    "midpoint": {
+      "n": 14,
+      "error_m": 1.4043,
+      "iou": 0.4138,
+      "passed": 0
+    }
+  },
+  {
+    "case": "occlusion",
+    "anchors": [
+      0,
+      6,
+      13
+    ],
+    "original": {
+      "n": 11,
+      "error_m": 0.0453,
+      "iou": 0.9426,
+      "passed": 3
+    },
+    "midpoint": {
+      "n": 11,
+      "error_m": 0.0287,
+      "iou": 0.9633,
+      "passed": 8
+    }
+  },
+  {
+    "case": "vru",
+    "anchors": [
+      5,
+      10,
+      15
+    ],
+    "original": {
+      "n": 8,
+      "error_m": 0.1998,
+      "iou": 0.6543,
+      "passed": 0
+    },
+    "midpoint": {
+      "n": 8,
+      "error_m": 0.1257,
+      "iou": 0.7666,
+      "passed": 0
+    }
+  },
+  {
+    "case": "correction",
+    "anchors": [
+      9,
+      15,
+      22
+    ],
+    "original": {
+      "n": 11,
+      "error_m": 4.0195,
+      "iou": 0.142,
+      "passed": 0
+    },
+    "midpoint": {
+      "n": 11,
+      "error_m": 0.7506,
+      "iou": 0.65,
+      "passed": 0
+    }
+  }
+]

@@ -1,0 +1,12 @@
+.env*
+.venv/
+.vercel/
+__pycache__/
+*.sqlite*
+*.db
+*.zip
+*.csv
+*.bin
+.DS_Store
+sample-qc.json
+dist/

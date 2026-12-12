@@ -1,0 +1,32 @@
+#project-home.vf9-experience #btn-home-workspace.home-nav-link {background:#08645c;color:white;border-radius:24px;padding-inline:16px}
+#project-home.vf9-experience #btn-home-workspace.home-nav-link:hover {background:#104943;color:white}
+#rgb,.story-chapter {scroll-margin-top:75px}
+#pose a,#pose summary{cursor:pointer;color:#08645c;font-weight:600}
+#rgb {background:radial-gradient(ellipse at top left,#184b49,transparent 72%),#0b2027;color:#f6fcfb}
+.rgb-inner {max-width:1240px;margin:auto;padding:clamp(32px,5vw,68px) clamp(20px,5vw,78px)}
+.rgb-head,.rgb-controls {display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.rgb-tag {font:600 12px/1.6 monospace;letter-spacing:.09em;color:#8be0ca}
+#rgb h2 {font:600 clamp(32px,4vw,54px)/1.1 "Source Serif 4",Georgia,serif;letter-spacing:-.03em;color:white;margin:12px 0}
+#rgb p {line-height:1.65;max-width:58ch;color:#cee1df;margin:0;overflow-wrap:anywhere}
+#rgb-status:not(:empty) {padding-top:16px}
+.rgb-actions {display:grid;gap:14px;text-align:center}
+#rgb button {font:inherit;cursor:pointer;border:1px solid #659894;color:white;background:#183b40;border-radius:9px;padding:10px 16px}
+#rgb button:hover {border-color:white}
+#rgb button:disabled {opacity:.55;cursor:default}
+#rgb #rgb-open {background:#a2f4d9;color:#092c2b;font-weight:700;padding:14px 24px}
+#rgb a {color:#e1f7f4;font-size:14px;text-underline-offset:4px}
+#rgb-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:24px 0 16px}
+#rgb-grid button {padding:0;position:relative;overflow:hidden;aspect-ratio:16/9}
+#rgb-grid button[aria-pressed=true] {grid-column:1/-1;width:min(100%,102vh);justify-self:center}
+#rgb-grid img {width:100%;height:100%;display:block;object-fit:contain}
+#rgb-grid span {position:absolute;left:8px;bottom:8px;background:#07191edb;color:white;padding:4px 8px;border-radius:5px;font-size:13px}
+.rgb-controls {gap:8px;margin-bottom:12px}
+#rgb-frame {flex:1;accent-color:#9aefd8;cursor:pointer}
+#rgb-time {min-width:95px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:720px){
+ #rgb-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #rgb-frame {order:5;flex-basis:100%}
+ #project-home .home-nav a:nth-child(2),#project-home .home-nav a:nth-child(3){display:none}
+ #project-home.vf9-experience #btn-home-workspace.home-nav-link {padding-inline:9px}
+}
+@media(max-width:420px){#project-home.vf9-experience .home-nav-link {font-size:12px;padding-inline:4px}#project-home.vf9-experience .home-brand {font-size:13px;gap:4px}#project-home .brand-mark {display:none}}
